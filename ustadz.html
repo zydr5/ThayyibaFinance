@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/logo-icon.png" />
+  <title>Data Ustadz / Guru — Yayasan Pesantren Thayyiba Fathurrahman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="auth.js"></script>
+  <script src="navigation.js" defer></script>
+  <script src="rupiah.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#FFF5F4', 100: '#F9E4E3', 200: '#EFC3C4', 600: '#AA202B', 700: '#8D1721', 800: '#76131B', 900: '#5A1017' },
+            brass: { 50: '#FFF8E8', 100: '#FCEBC2', 500: '#E5A323', 600: '#B8790B' }
+          },
+          boxShadow: { soft: '0 1px 2px rgba(14, 46, 35, 0.04), 0 4px 16px rgba(14, 46, 35, 0.03)' }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #F6F6F3; color: #1A211E; -webkit-font-smoothing: antialiased; }
+    .field { width: 100%; background: #fff; border: 1px solid #E2E4DF; border-radius: .625rem; padding: .575rem .85rem; font-size: .875rem; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+    .field:focus { border-color: #AA202B; box-shadow: 0 0 0 3px rgba(170,32,43,.12); }
+    .login-gate { position: relative; isolation: isolate; overflow: hidden; }
+    .login-gate::before { content: ""; position: absolute; z-index: 0; inset: -24px; background: linear-gradient(125deg,rgba(255,250,242,.78),rgba(243,235,220,.68)),url("assets/logo-backdrop-thayyiba-v1.jpg") center/cover no-repeat; filter: blur(11px); opacity: .92; transform: scale(1.04); }
+    .login-card { position: relative; z-index: 1; }
+    #authGate.login-gate { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    #staffPrintArea { display: none; }
+    button:not(:disabled), a { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0) scale(.98); }
+    button:focus-visible, a:focus-visible { outline: 3px solid rgba(181,142,67,.45); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #authGate.login-gate {
+        align-items: flex-start;
+        justify-content: center;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      }
+      #authGate .login-card { margin: auto 0; padding: 1.25rem; }
+      #authGate .login-card img { width: min(100%, 13rem); }
+      #gatePassword { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      @page staff-page { size: A4 portrait; margin: 14mm; }
+      body.staff-print-mode { page: staff-page; background: #fff !important; color: #111827 !important; }
+      body.staff-print-mode > *:not(#staffPrintArea) { display: none !important; }
+      body.staff-print-mode #staffPrintArea { display: block !important; }
+      .staff-print-heading { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #76131b; text-align: center; }
+      .staff-print-heading img { display: block; width: 65mm; height: auto; margin: 0 auto 8px; }
+      .staff-print-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30mm; margin: 18mm 12mm 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+      .staff-print-signature-line { height: 22mm; border-bottom: 1px solid #6b7280; }
+      .staff-print-heading h1 { margin: 0; font-size: 15pt; font-weight: 700; }
+      .staff-print-heading h2 { margin: 4px 0 0; font-size: 11pt; font-weight: 600; }
+      .staff-print-heading p { margin: 4px 0 0; font-size: 9pt; }
+      body.staff-print-mode thead { display: table-header-group; }
+      body.staff-print-mode tr { break-inside: avoid; page-break-inside: avoid; }
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111827 !important; }
+      body.staff-print-mode table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed; font-size: 9pt !important; }
+      body.staff-print-mode th, body.staff-print-mode td { overflow-wrap: anywhere; }
+      table { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; }
+      th, td { padding: 5px 6px !important; border: 1px solid #cbd5d1 !important; white-space: normal !important; }
+      th { background: #edf3ef !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans">
+  <div id="authGate" class="login-gate min-h-screen flex items-center justify-center p-4">
+    <div class="login-card w-full max-w-md rounded-3xl border border-white/70 bg-white/90 p-7 shadow-xl backdrop-blur-xl">
+      <div class="text-left">
+        <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="mb-4 block h-auto w-48 max-w-full rounded-xl" />
+        <h1 class="mt-1 text-lg font-semibold text-brand-900">Data Ustadz / Guru / Staf</h1>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-stone-200/70 bg-stone-100 p-1 text-xs font-medium">
+        <button id="gateRoleBendahara" type="button" onclick="selectGateRole('bendahara')" class="rounded-lg bg-white px-3 py-2.5 text-brand-900 shadow-sm">Bendahara</button>
+        <button id="gateRoleKyai" type="button" onclick="selectGateRole('kyai')" class="rounded-lg px-3 py-2.5 text-stone-500">Pantau Kyai</button>
+      </div>
+      <form class="mt-4 space-y-4" onsubmit="handleGateLogin(event)">
+        <div>
+          <label id="gatePwLabel" for="gatePassword" class="mb-1.5 block text-xs font-medium text-stone-600">Password Mode Bendahara</label>
+          <input id="gatePassword" type="password" autocomplete="current-password" required class="field" placeholder="Masukkan password..." />
+          <p id="authError" class="mt-1.5 hidden text-xs text-rose-600"></p>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Masuk</button>
+      </form>
+      <a href="index.html" class="mt-5 block text-center text-xs font-medium text-stone-500 hover:text-brand-900">Kembali ke Pembukuan Keuangan</a>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header class="no-print sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+      <div class="mx-auto flex min-h-[68px] max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <a href="index.html" class="flex items-center gap-3.5" aria-label="Kembali ke keuangan">
+          <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="h-11 w-40 object-contain" />
+          <span class="hidden leading-tight sm:block">
+            <span class="block text-[15px] font-semibold text-brand-900">Data Ustadz / Guru / Staf</span>
+          </span>
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="syncBadge" class="rounded-full border border-amber-200/70 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">Mode Lokal</span>
+          <a href="santri.html" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Data Santri</a>
+          <a href="tabungan.html" class="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-800 hover:bg-sky-100">Tabungan Santri</a>
+          <button type="button" onclick="syncFromSheets()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Refresh Data</button>
+          <button type="button" onclick="openConfigModal()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Sheets</button>
+          <button type="button" onclick="logout()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Kunci / Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <section class="mobile-summary grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-soft">
+          <p class="text-xs font-medium uppercase tracking-wide text-stone-500">Total Ustadz / Guru / Staf</p>
+          <p id="staffTotal" class="mt-2 text-2xl font-bold text-brand-900 tabular-nums">0</p>
+        </div>
+        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-5">
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-800">Staf Aktif</p>
+          <p id="staffActiveTotal" class="mt-2 text-2xl font-bold text-emerald-900 tabular-nums">0</p>
+        </div>
+        <div class="col-span-2 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 sm:col-span-1 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wide text-amber-800">Perkiraan Kafalah / Bulan</p>
+          <p id="staffKafalahTotal" class="mt-2 text-2xl font-bold text-amber-900 tabular-nums">Rp 0</p>
+        </div>
+      </section>
+
+      <section class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 sm:px-6">
+          <div>
+            <h2 class="font-semibold text-brand-900">Daftar Ustadz / Guru / Staf</h2>
+            <p class="mt-1 text-xs text-stone-500">Jabatan dan nominal kafalah menjadi nilai saran saat mencatat pembayaran.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportStaffCsv()" class="no-print rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Export CSV</button>
+            <button type="button" onclick="printStaffDirectory()" class="no-print rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Cetak PDF</button>
+          </div>
+        </div>
+
+        <form id="staffForm" class="no-print m-5 space-y-4 rounded-xl border border-brand-100 bg-brand-50/50 p-4 sm:m-6" onsubmit="saveStaff(event)">
+          <input id="staffId" type="hidden" />
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label for="staffName" class="mb-1 block text-xs font-medium text-stone-600">Nama lengkap</label>
+              <input id="staffName" type="text" required maxlength="120" class="field" placeholder="Contoh: Ust. Andika" />
+            </div>
+            <div>
+              <label for="staffPosition" class="mb-1 block text-xs font-medium text-stone-600">Jabatan</label>
+              <input id="staffPosition" type="text" required maxlength="120" class="field" placeholder="Contoh: Guru Tahfidz" />
+            </div>
+            <div>
+              <label for="staffMonthlyKafalah" class="mb-1 block text-xs font-medium text-stone-600">Nominal kafalah / bulan</label>
+              <input id="staffMonthlyKafalah" type="text" data-rupiah required inputmode="numeric" class="field tabular-nums" placeholder="1500000" />
+            </div>
+            <div>
+              <label for="staffStatus" class="mb-1 block text-xs font-medium text-stone-600">Status</label>
+              <select id="staffStatus" class="field"><option>Aktif</option><option>Nonaktif</option></select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="btnCancelStaffEdit" type="button" onclick="resetStaffForm()" class="hidden rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-50">Batal Edit</button>
+            <button id="btnSaveStaff" type="submit" class="rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60">Simpan Data Staf</button>
+          </div>
+        </form>
+
+        <div class="no-print flex flex-wrap items-center gap-2 px-5 pb-4 sm:px-6">
+          <input id="staffSearch" type="search" oninput="renderStaffTable()" placeholder="Cari nama atau jabatan..." class="field max-w-sm" />
+          <select id="staffStatusFilter" onchange="renderStaffTable()" class="field w-auto min-w-36" aria-label="Filter status staf">
+            <option value="ALL">Semua Status</option><option>Aktif</option><option>Nonaktif</option>
+          </select>
+        </div>
+        <div class="table-scroll overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                <th class="whitespace-nowrap px-3 py-3">Nama</th>
+                <th class="whitespace-nowrap px-3 py-3">Jabatan</th>
+                <th class="whitespace-nowrap px-3 py-3 text-right">Kafalah / Bulan</th>
+                <th class="whitespace-nowrap px-3 py-3">Status</th>
+                <th class="no-print whitespace-nowrap px-3 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer class="pb-4 text-center text-[11px] text-stone-400">Yayasan Pesantren Thayyiba Fathurrahman · Data Ustadz / Guru / Staf</footer>
+    </main>
+  </div>
+
+  <div id="staffPrintArea" aria-hidden="true"></div>
+  <div id="configModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/35 p-4" onclick="if(event.target===this) closeConfigModal()">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xl">
+      <div class="border-b border-stone-100 px-6 py-4">
+        <h2 class="font-semibold text-brand-900">Koneksi Google Sheets</h2>
+        <p class="mt-1 text-xs text-stone-500">Koneksi dikelola di server Netlify dan otomatis sama di semua perangkat.</p>
+      </div>
+      <div class="space-y-4 p-6">
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeConfigModal()" class="rounded-lg bg-brand-800 px-3 py-2 text-xs font-semibold text-white">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-[60] hidden rounded-xl bg-brand-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg" role="status" aria-live="polite"></div>
+
+  <script>
+    const PW_SALT = "thayyiba_fathurrahman_v1:";
+    const DEFAULT_PW_HASHES = {
+      bendahara: "441eb3e96f40049e62749d40e82b55d94601198655f0e4d944ec14e5b7ef9abf",
+      kyai: "db914775f0a4137b1302ef06a1f91e66c03b69c2b5e0376954c0a1dd687f8260"
+    };
+    const state = {
+      role: "bendahara",
+      scriptUrl: "/.netlify/functions/sheets-proxy",
+      staff: JSON.parse(localStorage.getItem("thayyiba_staff") || "[]"),
+      editingStaffId: ""
+    };
+    let gateRole = "bendahara";
+    let pendingBackendPassword = "";
+    let toastTimer;
+    let staffPrintCleanup = null;
+
+    const fmtRp = value => "Rp " + Number(value || 0).toLocaleString("id-ID");
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+
+    function sha256Hex(input) {
+      const utf8 = unescape(encodeURIComponent(String(input)));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255,(hi >>> 16) & 255,(hi >>> 8) & 255,hi & 255,(lo >>> 24) & 255,(lo >>> 16) & 255,(lo >>> 8) & 255,lo & 255);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      const W = new Array(64);
+      for (let i = 0; i < bytes.length; i += 64) {
+        for (let t = 0; t < 16; t++) W[t] = (bytes[i+t*4]<<24)|(bytes[i+t*4+1]<<16)|(bytes[i+t*4+2]<<8)|bytes[i+t*4+3];
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(7,W[t-15]) ^ rotr(18,W[t-15]) ^ (W[t-15] >>> 3);
+          const s1 = rotr(17,W[t-2]) ^ rotr(19,W[t-2]) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const s1 = rotr(6,e) ^ rotr(11,e) ^ rotr(25,e);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + s1 + ch + K[t] + W[t]) | 0;
+          const s0 = rotr(2,a) ^ rotr(13,a) ^ rotr(22,a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (s0 + maj) | 0;
+          h=g; g=f; f=e; e=(d+temp1)|0; d=c; c=b; b=a; a=(temp1+temp2)|0;
+        }
+        H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+        H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+      }
+      return H.map(v => (v >>> 0).toString(16).padStart(8,"0")).join("");
+    }
+
+    function verifyPassword(role, rawPw) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("thayyiba_pw_hashes") || "{}"); } catch (err) {
+        console.error("Hash password tersimpan tidak valid.", err);
+      }
+      const hash = saved[role] || DEFAULT_PW_HASHES[role];
+      return sha256Hex(PW_SALT + String(rawPw || "")) === hash;
+    }
+
+    function selectGateRole(role) {
+      gateRole = role;
+      const isKyai = role === "kyai";
+      document.getElementById("gateRoleBendahara").className = isKyai
+        ? "rounded-lg px-3 py-2.5 text-stone-500" : "rounded-lg bg-white px-3 py-2.5 text-brand-900 shadow-sm";
+      document.getElementById("gateRoleKyai").className = isKyai
+        ? "rounded-lg bg-white px-3 py-2.5 text-brass-600 shadow-sm" : "rounded-lg px-3 py-2.5 text-stone-500";
+      document.getElementById("gatePwLabel").textContent = isKyai ? "Password Mode Pantau Kyai" : "Password Mode Bendahara";
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("gatePassword").value = "";
+      document.getElementById("gatePassword").focus();
+    }
+
+    async function handleGateLogin(event) {
+      event.preventDefault();
+      const password = document.getElementById("gatePassword").value;
+      const error = document.getElementById("authError");
+      try {
+        if (state.scriptUrl) {
+          await ThayyibaAuth.login(state.scriptUrl, gateRole, password);
+          pendingBackendPassword = "";
+        } else {
+          if (!verifyPassword(gateRole, password)) throw new Error("Password tidak sesuai.");
+          pendingBackendPassword = password;
+        }
+        error.classList.add("hidden");
+        document.getElementById("gatePassword").value = "";
+        enterApp(gateRole);
+      } catch (err) {
+        error.textContent = err.message || "Login gagal.";
+        error.classList.remove("hidden");
+        if (window.matchMedia("(pointer: fine)").matches) {
+          document.getElementById("gatePassword").select();
+        }
+      }
+    }
+
+    function enterApp(role) {
+      state.role = role;
+      document.body.dataset.userRole = role;
+      window.dispatchEvent(new CustomEvent("thayyiba:rolechange", { detail: { role: role } }));
+      sessionStorage.setItem("thayyiba_auth_role", role);
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("staffForm").classList.toggle("hidden", role !== "bendahara");
+      renderStaffTable();
+      if (state.scriptUrl) syncFromSheets();
+      else {
+        setSyncBadge("Mode Lokal", "local");
+        openConfigModal();
+      }
+    }
+
+    function logout() {
+      ThayyibaAuth.clear();
+      pendingBackendPassword = "";
+      sessionStorage.removeItem("thayyiba_auth_role");
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authGate").classList.remove("hidden");
+      selectGateRole("bendahara");
+    }
+
+    function setSyncBadge(label, tone) {
+      const styles = {
+        local: "border-amber-200/70 bg-amber-50 text-amber-800",
+        syncing: "border-stone-200 bg-stone-100 text-stone-600",
+        connected: "border-emerald-200/70 bg-emerald-50 text-emerald-800",
+        error: "border-rose-200/70 bg-rose-50 text-rose-700"
+      };
+      const badge = document.getElementById("syncBadge");
+      badge.className = `rounded-full border px-3 py-1.5 text-xs font-medium ${styles[tone] || styles.local}`;
+      badge.textContent = label;
+    }
+
+    function showToast(message, tone) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = `no-print fixed bottom-5 right-5 z-[60] rounded-xl px-4 py-2.5 text-xs font-medium text-white shadow-lg ${tone === "error" ? "bg-rose-700" : "bg-brand-900"}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    async function postToSheets(payload) {
+      return ThayyibaAuth.request(state.scriptUrl, payload);
+    }
+
+    async function syncFromSheets() {
+      if (!state.scriptUrl) {
+        openConfigModal();
+        return false;
+      }
+      setSyncBadge("Menyinkronkan...", "syncing");
+      try {
+        const data = await ThayyibaAuth.request(state.scriptUrl, { action: "sync" });
+        if (!Array.isArray(data.staff)) throw new Error("Backend belum mengirim data staf. Perbarui dan deploy Code.gs terbaru.");
+        state.staff = data.staff;
+        localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+        setSyncBadge("Terhubung Sheets", "connected");
+        renderStaffTable();
+        showToast("Data ustadz/guru berhasil disinkronkan.");
+        return true;
+      } catch (err) {
+        setSyncBadge("Gagal Sync", "error");
+        showToast(err.message || "Gagal menyinkronkan data staf.", "error");
+        if (!ThayyibaAuth.isOnlineSession()) logout();
+        return false;
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById("configModal").classList.replace("hidden", "flex");
+    }
+
+    function closeConfigModal() {
+      document.getElementById("configModal").classList.replace("flex", "hidden");
+    }
+
+    function resetStaffForm() {
+      document.getElementById("staffForm").reset();
+      document.getElementById("staffId").value = "";
+      document.getElementById("staffStatus").value = "Aktif";
+      state.editingStaffId = "";
+      document.getElementById("btnSaveStaff").textContent = "Simpan Data Staf";
+      document.getElementById("btnCancelStaffEdit").classList.add("hidden");
+    }
+
+    function editStaff(id) {
+      if (state.role !== "bendahara") return;
+      const staff = state.staff.find(item => item.id === id);
+      if (!staff) return showToast("Data staf tidak ditemukan.", "error");
+      state.editingStaffId = staff.id;
+      document.getElementById("staffId").value = staff.id;
+      document.getElementById("staffName").value = staff.name || "";
+      document.getElementById("staffPosition").value = staff.position || "";
+      RupiahInput.set("staffMonthlyKafalah", Number(staff.monthlyKafalah || 0));
+      document.getElementById("staffStatus").value = staff.status || "Aktif";
+      document.getElementById("btnSaveStaff").textContent = "Simpan Perubahan";
+      document.getElementById("btnCancelStaffEdit").classList.remove("hidden");
+      document.getElementById("staffName").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function saveStaff(event) {
+      event.preventDefault();
+      if (state.role !== "bendahara") return;
+      const monthlyKafalah = RupiahInput.get("staffMonthlyKafalah");
+      if (!Number.isFinite(monthlyKafalah) || monthlyKafalah < 0) {
+        showToast("Nominal kafalah harus nol atau lebih.", "error");
+        return;
+      }
+      const previous = state.staff.find(item => item.id === state.editingStaffId);
+      const snapshot = previous ? { ...previous } : null;
+      const staff = {
+        id: state.editingStaffId || `STF-${Date.now()}`,
+        rowNumber: previous ? Number(previous.rowNumber || 0) : 0,
+        name: document.getElementById("staffName").value.trim(),
+        position: document.getElementById("staffPosition").value.trim(),
+        monthlyKafalah,
+        status: document.getElementById("staffStatus").value
+      };
+      if (!staff.name || !staff.position) {
+        showToast("Nama dan jabatan wajib diisi.", "error");
+        return;
+      }
+
+      const button = document.getElementById("btnSaveStaff");
+      button.disabled = true;
+      button.textContent = "Menyimpan...";
+      if (previous) Object.assign(previous, staff);
+      else state.staff.push(staff);
+      localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+      renderStaffTable();
+      resetStaffForm();
+      showToast(state.scriptUrl ? "Tersimpan di perangkat, sedang menyinkronkan..." : "Data staf disimpan di perangkat.");
+
+      try {
+        if (state.scriptUrl) {
+          const result = await postToSheets({ action: "save_staff", ...staff });
+          const saved = state.staff.find(item => item.id === staff.id);
+          if (saved) {
+            saved.rowNumber = Number(result.rowNumber || saved.rowNumber || 0);
+            localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+          }
+          setSyncBadge("Terhubung Sheets", "connected");
+          showToast("Data staf berhasil disinkronkan.");
+        }
+      } catch (err) {
+        state.staff = state.staff.filter(item => item.id !== staff.id);
+        if (snapshot) state.staff.push(snapshot);
+        localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+        state.editingStaffId = snapshot ? snapshot.id : "";
+        document.getElementById("staffId").value = staff.id;
+        document.getElementById("staffName").value = staff.name;
+        document.getElementById("staffPosition").value = staff.position;
+        RupiahInput.set("staffMonthlyKafalah", staff.monthlyKafalah);
+        document.getElementById("staffStatus").value = staff.status;
+        document.getElementById("btnSaveStaff").textContent = snapshot ? "Simpan Perubahan" : "Simpan Data Staf";
+        document.getElementById("btnCancelStaffEdit").classList.toggle("hidden", !snapshot);
+        setSyncBadge("Gagal Sync", "error");
+        showToast(`${err.message || "Gagal menyimpan data staf."} Data dikembalikan ke form.`, "error");
+      } finally {
+        button.disabled = false;
+        if (!state.editingStaffId) button.textContent = "Simpan Data Staf";
+      }
+    }
+
+    async function deleteStaff(id) {
+      if (state.role !== "bendahara") return;
+      const staff = state.staff.find(item => item.id === id);
+      if (!staff || !confirm(`Hapus data ${staff.name}? Riwayat kafalah yang sudah tercatat tetap tersimpan.`)) return;
+      const previous = { ...staff };
+      state.staff = state.staff.filter(item => item.id !== id);
+      localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+      renderStaffTable();
+      try {
+        if (state.scriptUrl) await postToSheets({ action: "delete_staff", id: staff.id, rowNumber: staff.rowNumber || 0 });
+        showToast("Data staf dihapus.");
+      } catch (err) {
+        state.staff.push(previous);
+        localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+        renderStaffTable();
+        showToast(`${err.message || "Gagal menghapus data staf."} Data dipulihkan.`, "error");
+      }
+    }
+
+    function renderStaffTable() {
+      const query = document.getElementById("staffSearch").value.trim().toLowerCase();
+      const status = document.getElementById("staffStatusFilter").value;
+      const filtered = state.staff.filter(staff => {
+        if (status !== "ALL" && (staff.status || "Aktif") !== status) return false;
+        return !query || `${staff.name} ${staff.position}`.toLowerCase().includes(query);
+      });
+      const active = state.staff.filter(staff => staff.status !== "Nonaktif");
+      document.getElementById("staffTotal").textContent = state.staff.length.toLocaleString("id-ID");
+      document.getElementById("staffActiveTotal").textContent = active.length.toLocaleString("id-ID");
+      document.getElementById("staffKafalahTotal").textContent = fmtRp(active.reduce((sum, staff) => sum + Number(staff.monthlyKafalah || 0), 0));
+      const actions = state.role === "bendahara";
+      document.getElementById("staffTableBody").innerHTML = filtered.length ? filtered.map(staff => `
+        <tr class="hover:bg-stone-50/70">
+          <td class="px-3 py-3 text-xs font-medium text-stone-800">${esc(staff.name)}</td>
+          <td class="px-3 py-3 text-xs text-stone-600">${esc(staff.position)}</td>
+          <td class="px-3 py-3 text-right text-xs font-semibold tabular-nums">${fmtRp(staff.monthlyKafalah)}</td>
+          <td class="px-3 py-3 text-xs">${staff.status === "Nonaktif" ? '<span class="rounded-full bg-stone-100 px-2 py-1 text-stone-600">Nonaktif</span>' : '<span class="rounded-full bg-emerald-50 px-2 py-1 text-emerald-700">Aktif</span>'}</td>
+          <td class="no-print px-3 py-3 text-center whitespace-nowrap">${actions ? `<button type="button" onclick="editStaff('${esc(staff.id)}')" class="rounded-lg border border-stone-200 px-2.5 py-1 text-xs text-stone-600 hover:bg-stone-50">Edit</button> <button type="button" onclick="deleteStaff('${esc(staff.id)}')" class="rounded-lg border border-rose-200 px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50">Hapus</button>` : '<span class="text-[11px] text-stone-400">Pantau</span>'}</td>
+        </tr>`).join("") : `<tr><td colspan="5" class="px-3 py-10 text-center text-xs text-stone-400">${state.staff.length ? "Tidak ada data yang cocok dengan filter." : "Belum ada data ustadz / guru / staf."}</td></tr>`;
+    }
+
+    function exportStaffCsv() {
+      if (!state.staff.length) return showToast("Belum ada data staf untuk diekspor.");
+      const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      const rows = [
+        ["Nama", "Jabatan", "Kafalah per bulan", "Status"].map(quote).join(","),
+        ...state.staff.map(staff => [staff.name, staff.position, staff.monthlyKafalah, staff.status || "Aktif"].map(quote).join(","))
+      ];
+      const blob = new Blob(["\ufeff", rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `data-ustadz-guru-${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Data ustadz/guru berhasil diekspor.");
+    }
+
+    function printStaffDirectory() {
+      const tableBody = document.getElementById("staffTableBody");
+      const sourceTable = tableBody && tableBody.closest("table");
+      if (!sourceTable) return showToast("Tabel data staf tidak ditemukan.", "error");
+      if (staffPrintCleanup) staffPrintCleanup();
+
+      const printArea = document.getElementById("staffPrintArea");
+      const table = sourceTable.cloneNode(true);
+      table.querySelectorAll(".no-print").forEach(element => element.remove());
+      table.querySelectorAll("tbody td[colspan]").forEach(cell => { cell.colSpan = 4; });
+      const heading = document.createElement("header");
+      heading.className = "staff-print-heading";
+      const organization = document.createElement("h1");
+      organization.textContent = "Yayasan Pesantren Thayyiba Fathurrahman";
+      const title = document.createElement("h2");
+      title.textContent = "Daftar Ustadz / Guru / Staf";
+      const details = document.createElement("p");
+      const status = document.getElementById("staffStatusFilter").value;
+      const query = document.getElementById("staffSearch").value.trim();
+      details.textContent = `Status: ${status === "ALL" ? "Semua" : status}${query ? ` · Pencarian: ${query}` : ""} · Dicetak: ${new Date().toLocaleDateString("id-ID")}`;
+      const logo = document.createElement("img");
+      logo.src = "assets/logo-header-thayyiba-v1.jpg";
+      logo.alt = "Logo Thayyiba International Islamic Boarding School";
+      heading.append(logo, organization, title, details);
+      const signatures = document.createElement("div");
+      signatures.className = "staff-print-signatures";
+      signatures.innerHTML = `<div><div>Disiapkan oleh,</div><div class="staff-print-signature-line"></div><div>Bendahara</div></div><div><div>Mengetahui,</div><div class="staff-print-signature-line"></div><div>Pimpinan</div></div>`;
+      printArea.innerHTML = "";
+      printArea.append(heading, table, signatures);
+      printArea.setAttribute("aria-hidden", "false");
+      document.body.classList.add("staff-print-mode");
+
+      let cleanupTimer;
+      const cleanup = () => {
+        if (cleanupTimer) clearTimeout(cleanupTimer);
+        window.removeEventListener("afterprint", cleanup);
+        document.body.classList.remove("staff-print-mode");
+        printArea.innerHTML = "";
+        printArea.setAttribute("aria-hidden", "true");
+        if (staffPrintCleanup === cleanup) staffPrintCleanup = null;
+      };
+      staffPrintCleanup = cleanup;
+      window.addEventListener("afterprint", cleanup);
+      cleanupTimer = setTimeout(cleanup, 120000);
+      try {
+        window.print();
+      } catch (error) {
+        cleanup();
+        showToast("Gagal membuka dialog cetak.", "error");
+      }
+    }
+
+    function init() {
+      const role = ThayyibaAuth.role() || sessionStorage.getItem("thayyiba_auth_role");
+      if ((role === "bendahara" || role === "kyai") &&
+          (!state.scriptUrl || (ThayyibaAuth.isOnlineSession() && ThayyibaAuth.role() === role))) enterApp(role);
+      else selectGateRole("bendahara");
+    }
+    window.addEventListener("storage", event => {
+      if (event.key !== "thayyiba_staff") return;
+      try {
+        state.staff = event.newValue ? JSON.parse(event.newValue) : [];
+      } catch (err) {
+        console.error("Data staf dari tab lain tidak valid.", err);
+        showToast("Data staf dari tab lain tidak dapat dibaca.", "error");
+        return;
+      }
+      if (!document.getElementById("appShell").classList.contains("hidden")) {
+        renderStaffTable();
+        populateStaffDropdown();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

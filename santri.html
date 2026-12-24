@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/logo-icon.png" />
+  <title>Data Santri — Yayasan Pesantren Thayyiba Fathurrahman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="auth.js"></script>
+  <script src="navigation.js" defer></script>
+  <script src="rupiah.js" defer></script>
+  <script src="spp.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#FFF5F4',
+              100: '#F9E4E3',
+              200: '#EFC3C4',
+              600: '#AA202B',
+              700: '#8D1721',
+              800: '#76131B',
+              900: '#5A1017',
+            },
+            brass: {
+              50: '#FFF8E8',
+              100: '#FCEBC2',
+              500: '#E5A323',
+              600: '#B8790B',
+            },
+            canvas: '#F6F6F3',
+          },
+          boxShadow: {
+            soft: '0 1px 2px rgba(14, 46, 35, 0.04), 0 4px 16px rgba(14, 46, 35, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F6F3;
+      color: #1A211E;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .field {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E4DF;
+      border-radius: 0.625rem;
+      padding: 0.575rem 0.85rem;
+      font-size: 0.875rem;
+      color: #1A211E;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+      outline: none;
+    }
+    .field::placeholder { color: #9CA39F; }
+    .field:hover { border-color: #CFD3CC; }
+    .field:focus {
+      border-color: #AA202B;
+      box-shadow: 0 0 0 3px rgba(170, 32, 43, 0.12);
+    }
+    .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: transparent; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #D6D9D3; border-radius: 9999px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #B8BDB5; }
+    #santriDirectorySection thead th:nth-child(1),
+    #santriDirectorySection tbody td:nth-child(1) { position: sticky; left: 0; min-width: 5.25rem; }
+    #santriDirectorySection thead th:nth-child(2),
+    #santriDirectorySection tbody td:nth-child(2) { position: sticky; left: 5.25rem; min-width: 12.5rem; }
+    #santriDirectorySection thead th:nth-child(-n+2) { z-index: 20; background: #f8faf9; }
+    #santriDirectorySection tbody td:nth-child(-n+2) { z-index: 10; background: #fff; }
+    #santriDirectorySection tbody tr:hover td:nth-child(-n+2) { background: #f8faf9; }
+    #santriDirectorySection thead th:nth-child(2),
+    #santriDirectorySection tbody td:nth-child(2) { box-shadow: 5px 0 8px -7px rgba(15,23,42,.45); }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-card { animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .print-report-heading { display: none; }
+    .login-gate { position: relative; isolation: isolate; overflow: hidden; }
+    .login-gate::before {
+      content: ""; position: absolute; z-index: 0; inset: -24px;
+      background: linear-gradient(125deg, rgba(255,250,242,.78), rgba(243,235,220,.68)), url("assets/logo-backdrop-thayyiba-v1.jpg") center / cover no-repeat;
+      filter: blur(11px); opacity: .92; transform: scale(1.04);
+      animation: loginBackdrop 18s ease-in-out infinite alternate;
+    }
+    .login-card { position: relative; z-index: 1; animation: modalIn 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+    #authGate.login-gate { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
+    @keyframes loginBackdrop { from { transform: scale(1.04) translate3d(-5px,0,0); } to { transform: scale(1.09) translate3d(5px,-4px,0); } }
+    button:not(:disabled), a { transition-property: color, background-color, border-color, box-shadow, transform; transition-duration: 160ms; }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0) scale(.98); }
+    button:focus-visible, a:focus-visible { outline: 3px solid rgba(181,142,67,.45); outline-offset: 2px; }
+    #appShell:not(.hidden) { animation: appEnter 260ms ease-out both; }
+    @keyframes appEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+    @media (max-width: 640px) {
+      #authGate.login-gate {
+        align-items: flex-start;
+        justify-content: center;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      }
+      #authGate .login-card { margin: auto 0; }
+      #authGate .login-card > div { padding: 1.25rem; border-radius: 1.5rem; }
+      #authGate .login-card img { width: min(100%, 13rem); }
+      #gatePassword { font-size: 16px; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body.print-report-mode { background: #FFFFFF !important; color: #111827 !important; }
+      body.print-report-mode > *:not(.print-report-target) { display: none !important; }
+      .print-report-target {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+      .print-report-mode .no-print { display: none !important; }
+      .print-report-mode .hidden:not(.print-only) { display: none !important; }
+      .print-report-mode .print-only { display: none !important; }
+      .print-report-mode .overflow-x-auto,
+      .print-report-mode .table-scroll { overflow: visible !important; }
+      .print-report-mode #santriDirectorySection thead th:nth-child(-n+2),
+      .print-report-mode #santriDirectorySection tbody td:nth-child(-n+2) {
+        position: static !important;
+        left: auto !important;
+        box-shadow: none !important;
+      }
+      .print-report-heading {
+        display: block !important;
+        text-align: center;
+        margin: 0 0 16px;
+        padding: 0 0 10px;
+        border-bottom: 2px solid #76131b;
+      }
+      .print-report-heading h1 { margin: 0; font-size: 15pt; font-weight: 700; }
+      .print-report-heading p { margin: 4px 0 0; font-size: 9pt; }
+      .print-report-heading img { display: block; width: 75mm; height: auto; margin: 0 auto 8px; }
+      .print-report-signatures { display: grid !important; grid-template-columns: 1fr 1fr; gap: 30mm; margin: 18mm 12mm 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+      .print-report-signature-line { height: 22mm; border-bottom: 1px solid #6b7280; }
+      body.santri-print-leadership #santriDirectorySection th:nth-child(4),
+      body.santri-print-leadership #santriDirectorySection td:nth-child(4) { display: none !important; }
+      .print-report-mode table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+        font-size: 8pt !important;
+      }
+      .print-report-mode thead { display: table-header-group; }
+      .print-report-mode tfoot { display: table-footer-group; }
+      .print-report-mode th,
+      .print-report-mode td {
+        padding: 5px 6px !important;
+        border: 1px solid #cbd5d1 !important;
+        color: #111827 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+      }
+      .print-report-mode th { background: #edf3ef !important; font-weight: 700 !important; }
+      .print-report-mode tr { break-inside: avoid; page-break-inside: avoid; }
+      .print-report-mode .tabular-nums { font-variant-numeric: tabular-nums; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- AUTH GATE -->
+  <div id="authGate" class="login-gate min-h-screen flex items-center justify-center p-4 sm:p-6 no-print">
+    <div class="login-card w-full max-w-md">
+      <div class="bg-white/90 backdrop-blur-xl rounded-3xl border border-white/70 shadow-xl p-7 sm:p-8 space-y-6">
+        <div class="text-left space-y-3">
+          <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="block h-auto w-56 max-w-full rounded-xl" />
+          <div>
+            <h1 class="text-lg font-semibold tracking-tight text-brand-900 mt-1">Direktori Santri Thayyiba</h1>
+          </div>
+        </div>
+
+        <div class="bg-stone-100 p-1 rounded-xl grid grid-cols-2 gap-1 text-xs font-medium border border-stone-200/70">
+          <button type="button" id="gateRoleBendahara" onclick="selectGateRole('bendahara')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Bendahara</span>
+          </button>
+          <button type="button" id="gateRoleKyai" onclick="selectGateRole('kyai')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Pantau Kyai</span>
+          </button>
+        </div>
+
+        <form id="authForm" onsubmit="handleGateLogin(event)" class="space-y-4">
+          <div>
+            <label for="gatePassword" id="gatePwLabel" class="block text-xs font-medium text-stone-600 mb-1.5">Password Mode Bendahara</label>
+            <div class="relative">
+              <input type="password" id="gatePassword" required autocomplete="current-password" placeholder="Masukkan password..." class="field pr-10" />
+              <button type="button" onclick="togglePwVisibility('gatePassword', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 transition" aria-label="Tampilkan password">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p id="authError" class="hidden text-xs text-rose-600 mt-1.5"></p>
+          </div>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-800 hover:bg-brand-700 active:bg-brand-900 shadow-sm transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="gateSubmitText">Masuk Kelola Data Santri</span>
+          </button>
+        </form>
+
+        <div class="text-center pt-1">
+          <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-brand-900 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Kembali ke Pembukuan Keuangan
+          </a>
+        </div>
+      </div>
+      <p class="text-center text-[11px] text-stone-400 mt-4">Sesi Google Sheets aktif maksimal 6 jam. Gunakan tombol Kunci / Keluar untuk mengunci lebih awal.</p>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden">
+
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <a href="index.html" title="Kembali ke Keuangan" class="inline-flex items-center shrink-0 transition" aria-label="Kembali ke Keuangan">
+            <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="h-11 w-40 object-contain" />
+          </a>
+          <div class="leading-tight">
+            <h1 class="text-[15px] sm:text-base font-semibold tracking-tight text-brand-900">Kelola Data Santri — Thayyiba Fathurrahman</h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="syncBadge" class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span>Mode Lokal</span>
+          </span>
+
+          <div class="bg-stone-100 p-1 rounded-xl flex items-center text-xs font-medium border border-stone-200/70">
+            <button id="btnRoleBendahara" onclick="requestRoleSwitch('bendahara')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Bendahara</span>
+            </button>
+            <button id="btnRoleKyai" onclick="requestRoleSwitch('kyai')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Pantau Kyai</span>
+            </button>
+          </div>
+
+          <div class="h-5 w-px bg-stone-200 hidden sm:block"></div>
+
+          <button onclick="openConfigModal()" title="Koneksi Google Sheets" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-700 bg-white border border-stone-200/90 hover:bg-stone-50 hover:border-stone-300 transition">
+            <svg class="w-3.5 h-3.5 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>Sheets</span>
+          </button>
+
+          <a href="ustadz.html" class="inline-flex items-center gap-1.5 rounded-xl border border-brand-200/70 bg-brand-50 px-3 py-2 text-xs font-medium text-brand-800 hover:bg-brand-100">Data Ustadz / Guru</a>
+          <a href="tabungan.html" class="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-800 hover:bg-sky-100">Tabungan Santri</a>
+
+          <button onclick="syncFromSheets()" title="Refresh Data" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-700 bg-white border border-stone-200/90 hover:bg-stone-50 hover:border-stone-300 transition" aria-label="Refresh Data">
+            <svg id="refreshIcon" class="w-4 h-4 text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+
+          <button onclick="logout()" title="Kunci / Keluar" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-500 bg-white border border-stone-200/90 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition" aria-label="Kunci / Keluar">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+      <!-- KYAI NOTICE -->
+      <div id="kyaiNotice" class="hidden no-print flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-brass-50 border border-brass-500/20 text-sm text-stone-700">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-brass-500 shrink-0"></span>
+          <span><strong>Mode Pantau Kyai</strong> — pantau direktori, riwayat SPP, dan saldo tabungan. Pembayaran SPP bisa disesuaikan dari detail bulan.</span>
+        </div>
+      </div>
+
+      <!-- SUMMARY STATS -->
+      <section class="mobile-summary grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+          <div class="text-xs font-medium uppercase tracking-[0.06em] text-stone-500">Total Santri</div>
+          <div id="statSantriTotal" class="text-2xl font-bold tracking-tight text-stone-900 tabular-nums mt-2">0</div>
+          <div class="text-xs text-stone-400 mt-1">Seluruh data terdaftar</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+          <div class="text-xs font-medium uppercase tracking-[0.06em] text-emerald-700">Santri Aktif</div>
+          <div id="statSantriActive" class="text-2xl font-bold tracking-tight text-emerald-800 tabular-nums mt-2">0</div>
+          <div class="text-xs text-stone-400 mt-1">Muncul di dropdown SPP &amp; Tabungan</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+          <div class="text-xs font-medium uppercase tracking-[0.06em] text-sky-700">Total Tabungan Santri</div>
+          <div id="statSantriSavings" class="text-2xl font-bold tracking-tight text-sky-800 tabular-nums mt-2">Rp 0</div>
+          <div class="text-xs text-stone-400 mt-1">Saldo titipan seluruh santri</div>
+        </div>
+        <div class="bg-brand-800 rounded-2xl border border-brand-900 p-5 shadow-soft text-white">
+          <div class="text-xs font-medium uppercase tracking-[0.06em] text-emerald-100/80">Target SPP / Bulan</div>
+          <div id="statSantriMonthly" class="text-2xl font-bold tracking-tight text-white tabular-nums mt-2">Rp 0</div>
+          <div class="text-xs text-emerald-100/65 mt-1">Dari seluruh santri aktif</div>
+        </div>
+      </section>
+
+      <!-- STUDENT DIRECTORY CARD -->
+      <section id="santriDirectorySection" class="bg-white rounded-2xl border border-stone-200/80 shadow-soft print-area overflow-hidden">
+        <div class="hidden print-only text-center pt-6 pb-4 border-b border-stone-300">
+          <h3 class="font-bold text-base tracking-wide text-stone-900">DIREKTORI DATA SANTRI</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Yayasan Pesantren Thayyiba Fathurrahman</p>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="px-5 sm:px-6 py-4 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-initial">
+              <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="filterSearch" oninput="renderSantriTable()" placeholder="Cari NIS, nama, kelas, wali..." class="bg-stone-50 border border-stone-200/90 rounded-lg pl-8 pr-3 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/10 w-full sm:w-64 transition" />
+            </div>
+            <select id="santriGenderFilter" onchange="renderSantriTable()" aria-label="Filter Gender" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700 focus:bg-white focus:border-brand-600 focus:outline-none transition">
+              <option value="ALL">Putra &amp; Putri</option>
+              <option value="Putra">Putra</option>
+              <option value="Putri">Putri</option>
+            </select>
+            <select id="santriStatusFilter" onchange="renderSantriTable()" aria-label="Filter Status" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700 focus:bg-white focus:border-brand-600 focus:outline-none transition">
+              <option value="ALL">Semua Status</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Lulus">Lulus</option>
+              <option value="Non-Aktif">Non-Aktif</option>
+            </select>
+            <select id="filterYear" onchange="renderSantriTable()" aria-label="Filter Tahun SPP" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700 tabular-nums focus:bg-white focus:border-brand-600 focus:outline-none transition">
+              <option value="2026">SPP 2026</option>
+              <option value="2025">SPP 2025</option>
+              <option value="ALL">Semua Tahun</option>
+            </select>
+            <select id="santriMonthFilter" onchange="renderSantriTable()" aria-label="Filter Bulan SPP" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700 focus:bg-white focus:border-brand-600 focus:outline-none transition">
+              <option value="ALL">Semua Bulan</option>
+              <option value="Januari">Januari</option><option value="Februari">Februari</option><option value="Maret">Maret</option>
+              <option value="April">April</option><option value="Mei">Mei</option><option value="Juni">Juni</option>
+              <option value="Juli">Juli</option><option value="Agustus">Agustus</option><option value="September">September</option>
+              <option value="Oktober">Oktober</option><option value="November">November</option><option value="Desember">Desember</option>
+            </select>
+            <div class="flex w-full flex-wrap items-center gap-1.5 pt-1" role="group" aria-label="Filter cepat SPP">
+              <button type="button" data-santri-chip="all" onclick="setSantriSmartFilter('all')" aria-pressed="true" class="rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-800">Semua</button>
+              <button type="button" data-santri-chip="unpaid" onclick="setSantriSmartFilter('unpaid')" aria-pressed="false" class="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-600">Belum lunas</button>
+              <button type="button" data-santri-chip="anomaly" onclick="setSantriSmartFilter('anomaly')" aria-pressed="false" class="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-600">Perlu cek SPP</button>
+              <button type="button" onclick="resetSantriFilters()" class="ml-auto rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800">Reset filter</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnSantriPrint" onclick="printSantriDirectory()" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 hover:border-stone-300 px-3 py-2 rounded-xl transition">
+              <svg class="w-3.5 h-3.5 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              PDF / Cetak
+            </button>
+            <button id="btnSantriPrintLeadership" onclick="printSantriDirectory('pimpinan')" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-800 bg-brand-50 border border-brand-200 hover:bg-brand-100 px-3 py-2 rounded-xl transition">PDF Pimpinan · tanpa kontak</button>
+            <button id="btnSantriExcel" onclick="downloadSantriOfficeFile('excel')" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 px-3 py-2 rounded-xl transition">Excel</button>
+            <button id="btnSantriWord" onclick="downloadSantriOfficeFile('word')" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 px-3 py-2 rounded-xl transition">Word</button>
+            <button id="btnSantriCsv" onclick="exportSantriCsv()" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 hover:border-stone-300 px-3 py-2 rounded-xl transition">
+              <svg class="w-3.5 h-3.5 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export CSV
+            </button>
+            <input id="santriCsvImportFile" type="file" accept=".csv,text/csv" class="hidden" onchange="previewSantriCsv(event)" />
+            <button id="btnSantriImportCsv" type="button" onclick="document.getElementById('santriCsvImportFile').click()" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-800 bg-brand-50 border border-brand-200 hover:bg-brand-100 px-3 py-2 rounded-xl transition">Import CSV</button>
+            <button id="btnAddSantri" onclick="openSantriModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-800 hover:bg-brand-700 px-3.5 py-2 rounded-xl shadow-sm transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              Tambah Santri
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="p-5 sm:p-6 overflow-x-auto table-scroll">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-stone-200 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-500 bg-stone-50/70">
+                <th class="py-3 px-3 whitespace-nowrap rounded-l-lg">NIS</th>
+                <th class="py-3 px-3 min-w-[200px]">Nama Santri</th>
+                <th class="py-3 px-3 whitespace-nowrap">Kelas / Kamar</th>
+                <th class="py-3 px-3 min-w-[160px]">Wali &amp; Kontak</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Tarif SPP / Bln</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Saldo Tabungan</th>
+                <th class="py-3 px-3 whitespace-nowrap">Progres SPP</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap">Status</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap no-print rounded-r-lg">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="santriTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="text-center text-[11px] text-stone-400 pb-4 no-print">
+        Yayasan Pesantren Thayyiba Fathurrahman · Halaman Khusus Data Santri
+      </footer>
+    </main>
+  </div><!-- /#appShell -->
+
+  <!-- MODAL: VERIFIKASI GANTI MODE -->
+  <div id="switchAuthModal" class="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeSwitchAuthModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-sm w-full shadow-xl border border-stone-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 id="switchAuthTitle" class="font-semibold text-base text-brand-900">Verifikasi Password</h3>
+        <button onclick="closeSwitchAuthModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSwitchAuth(event)" class="p-6 space-y-4">
+        <p id="switchAuthDesc" class="text-xs text-stone-500 leading-relaxed"></p>
+        <div>
+          <label for="switchPwInput" class="block text-xs font-medium text-stone-600 mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password" id="switchPwInput" required placeholder="Masukkan password..." class="field pr-10" />
+            <button type="button" onclick="togglePwVisibility('switchPwInput', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 transition" aria-label="Tampilkan password">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p id="switchAuthError" class="hidden text-xs text-rose-600 mt-1.5"></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeSwitchAuthModal()" class="px-4 py-2 text-sm font-medium text-stone-600 rounded-xl border border-stone-200 hover:bg-stone-50 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-brand-800 hover:bg-brand-700 text-white transition">Buka Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONEKSI GOOGLE SHEETS -->
+  <div id="configModal" class="fixed inset-0 bg-stone-950/35 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeConfigModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-lg w-full shadow-xl border border-stone-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 class="font-semibold text-base text-brand-900">Koneksi Google Sheets</h3>
+        <button onclick="closeConfigModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs leading-relaxed text-stone-500">
+          Koneksi Google Sheets diatur oleh pengelola di server. Semua perangkat memakai koneksi yang sama; URL tidak perlu dimasukkan di HP atau browser.
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-white rounded-xl bg-brand-800 hover:bg-brand-700 transition">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRATINJAU IMPORT CSV -->
+  <div id="csvImportModal" class="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-[60]" onclick="if(event.target===this) closeCsvImportModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-4xl w-full shadow-xl border border-stone-200/80 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-stone-100">
+        <h3 class="font-semibold text-base text-brand-900">Pratinjau Import CSV</h3>
+        <p class="text-xs text-stone-500 mt-1">Import hanya menambah santri baru. Jika ada NIS duplikat atau baris tidak valid, seluruh file ditolak. Saldo tabungan tidak diimpor.</p>
+      </div>
+      <div id="csvImportStatus" role="status" class="mx-5 mt-4 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700"></div>
+      <div class="m-5 mt-3 overflow-auto rounded-xl border border-stone-200">
+        <table class="w-full min-w-[720px] text-left text-xs">
+          <thead class="sticky top-0 bg-stone-50 text-[10px] uppercase tracking-wide text-stone-500">
+            <tr><th class="px-3 py-2">NIS</th><th class="px-3 py-2">Nama</th><th class="px-3 py-2">Gender</th><th class="px-3 py-2">Kelas</th><th class="px-3 py-2">Tarif SPP</th><th class="px-3 py-2">Status</th></tr>
+          </thead>
+          <tbody id="csvImportPreviewBody" class="divide-y divide-stone-100"></tbody>
+        </table>
+      </div>
+      <div id="csvImportErrors" class="hidden mx-5 mb-4 max-h-24 overflow-auto rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"></div>
+      <div class="flex justify-end gap-2 border-t border-stone-100 bg-stone-50/60 px-5 py-3.5">
+        <button type="button" onclick="closeCsvImportModal()" class="rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-600">Batal</button>
+        <button id="btnConfirmCsvImport" type="button" onclick="importSantriCsv()" disabled class="rounded-xl bg-brand-800 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Import data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT SANTRI -->
+  <div id="santriModal" class="fixed inset-0 bg-stone-950/35 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeSantriModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-xl w-full shadow-xl border border-stone-200/80 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="santriModalTitle" class="font-semibold text-base text-brand-900">Tambah Data Santri</h3>
+          <p class="text-xs text-stone-400 mt-0.5">Kolom bertanda <span class="text-rose-500">*</span> wajib diisi.</p>
+        </div>
+        <button onclick="closeSantriModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="santriForm" onsubmit="saveStudent(event)" class="p-6 space-y-4 text-sm overflow-y-auto table-scroll">
+        <input type="hidden" id="stEditNis" value="" />
+        <input type="hidden" id="stEditRowNumber" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="stNis" class="block text-xs font-medium text-stone-600 mb-1">NIS <span class="text-rose-500">*</span></label>
+            <input type="text" id="stNis" required placeholder="Contoh: 2026009" class="field tabular-nums" />
+          </div>
+          <div>
+            <label for="stGender" class="block text-xs font-medium text-stone-600 mb-1">Jenis Kelamin</label>
+            <select id="stGender" class="field">
+              <option value="Putra">Putra</option>
+              <option value="Putri">Putri</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="stName" class="block text-xs font-medium text-stone-600 mb-1">Nama Lengkap Santri <span class="text-rose-500">*</span></label>
+          <input type="text" id="stName" required placeholder="Nama lengkap santri" class="field" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="stKelas" class="block text-xs font-medium text-stone-600 mb-1">Kelas / Kamar</label>
+            <input type="text" id="stKelas" placeholder="Contoh: VII-A / Kamar Abu Bakar" class="field" />
+          </div>
+          <div>
+            <label for="stEntryDate" class="block text-xs font-medium text-stone-600 mb-1">Tanggal Masuk</label>
+            <input type="date" id="stEntryDate" class="field tabular-nums" />
+          </div>
+        </div>
+
+        <div class="border-t border-stone-100 pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="stWali" class="block text-xs font-medium text-stone-600 mb-1">Nama Wali Santri</label>
+            <input type="text" id="stWali" placeholder="Nama orang tua / wali" class="field" />
+          </div>
+          <div>
+            <label for="stPhone" class="block text-xs font-medium text-stone-600 mb-1">No. HP / WhatsApp Wali</label>
+            <input type="tel" id="stPhone" placeholder="Contoh: 081234567890" class="field tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label for="stAddress" class="block text-xs font-medium text-stone-600 mb-1">Alamat Asal</label>
+          <input type="text" id="stAddress" placeholder="Desa / Kecamatan / Kota" class="field" />
+        </div>
+
+        <div class="border-t border-stone-100 pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="stSpp" class="block text-xs font-medium text-stone-600 mb-1">Tarif SPP Bulanan (Rp)</label>
+            <input type="text" id="stSpp" data-rupiah value="350000" inputmode="numeric" placeholder="350000" class="field tabular-nums font-medium" />
+          </div>
+          <div>
+            <label for="stStatus" class="block text-xs font-medium text-stone-600 mb-1">Status Santri</label>
+            <select id="stStatus" class="field">
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Lulus">Lulus</option>
+              <option value="Non-Aktif">Non-Aktif</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="stNotes" class="block text-xs font-medium text-stone-600 mb-1">Catatan (Opsional)</label>
+          <textarea id="stNotes" rows="2" placeholder="Misal: Keringanan SPP, beasiswa tahfidz, dll." class="field resize-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+          <button type="button" onclick="closeSantriModal()" class="px-4 py-2 text-sm font-medium text-stone-600 rounded-xl border border-stone-200 hover:bg-stone-50 transition">Batal</button>
+          <button type="submit" id="btnSaveSantri" class="px-4 py-2 text-sm font-semibold rounded-xl bg-brand-800 hover:bg-brand-700 text-white transition disabled:opacity-60">Simpan Santri</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL SANTRI & RIWAYAT SPP + TABUNGAN -->
+  <div id="santriDetailModal" class="fixed inset-0 bg-stone-950/35 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeSantriDetailModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-stone-200/80 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-semibold text-base text-brand-900">Profil, SPP &amp; Tabungan Santri</h3>
+          <p id="detailSubtitle" class="text-xs text-stone-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeSantriDetailModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="santriDetailBody" class="p-6 overflow-y-auto table-scroll space-y-5 text-sm"></div>
+      <div id="santriDetailFooter" class="px-6 py-3.5 border-t border-stone-100 bg-stone-50/60 flex flex-wrap items-center justify-between gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT / TAMBAH PEMBAYARAN SPP -->
+  <div id="sppPaymentModal" class="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-[60]" onclick="if(event.target===this) closeSppPaymentModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-md w-full shadow-xl border border-stone-200/80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-base text-brand-900">Pembayaran SPP</h3>
+          <p id="sppPaymentStudent" class="text-xs text-stone-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeSppPaymentModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="sppPaymentForm" onsubmit="saveSppPayment(event)" class="p-5 space-y-4">
+        <input type="hidden" id="sppPaymentNis" />
+        <div>
+          <label for="sppPaymentMonth" class="block text-xs font-medium text-stone-600 mb-1.5">Bulan tagihan</label>
+          <select id="sppPaymentMonth" onchange="loadSppPaymentSelection()" class="field"></select>
+        </div>
+        <div>
+          <label for="sppPaymentRecord" class="block text-xs font-medium text-stone-600 mb-1.5">Transaksi pembayaran</label>
+          <select id="sppPaymentRecord" onchange="loadSppPaymentSelection()" class="field"></select>
+          <p class="text-[11px] text-stone-400 mt-1">Pilih pembayaran untuk mengubahnya, atau pilih pembayaran baru.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sppPaymentDate" class="block text-xs font-medium text-stone-600 mb-1.5">Tanggal pembayaran</label>
+            <input type="date" id="sppPaymentDate" required class="field tabular-nums" />
+          </div>
+          <div>
+            <label for="sppPaymentMethod" class="block text-xs font-medium text-stone-600 mb-1.5">Metode</label>
+            <select id="sppPaymentMethod" class="field"><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option></select>
+          </div>
+        </div>
+        <div>
+          <label for="sppPaymentAmount" class="block text-xs font-medium text-stone-600 mb-1.5">Jumlah pembayaran (Rp)</label>
+          <input type="text" id="sppPaymentAmount" data-rupiah required inputmode="numeric" class="field font-semibold tabular-nums text-brand-900" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-stone-100">
+          <button type="button" onclick="closeSppPaymentModal()" class="px-4 py-2 text-sm font-medium text-stone-600 rounded-xl border border-stone-200 hover:bg-stone-50 transition">Batal</button>
+          <button type="submit" id="btnSaveSppPayment" class="px-4 py-2 text-sm font-semibold rounded-xl bg-brand-800 hover:bg-brand-700 text-white transition disabled:opacity-60">Simpan Pembayaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUBTLE TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print px-4 py-2.5 rounded-xl bg-brand-900 text-white text-xs font-medium shadow-lg flex items-center gap-2">
+    <span id="toastDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    const PW_SALT = "thayyiba_fathurrahman_v1:";
+    const DEFAULT_PW_HASHES = {
+      bendahara: "441eb3e96f40049e62749d40e82b55d94601198655f0e4d944ec14e5b7ef9abf",
+      kyai: "db914775f0a4137b1302ef06a1f91e66c03b69c2b5e0376954c0a1dd687f8260"
+    };
+
+    let santriSmartFilter = "all";
+    let state = {
+      scriptUrl: "/.netlify/functions/sheets-proxy",
+      role: "bendahara",
+      students: JSON.parse(localStorage.getItem("thayyiba_students") || "[]"),
+      transactions: JSON.parse(localStorage.getItem("thayyiba_tx") || "[]"),
+      savings: JSON.parse(localStorage.getItem("thayyiba_savings") || "[]")
+    };
+
+    let gateRole = "bendahara";
+    let pendingSwitchRole = null;
+    let pendingBackendPassword = "";
+    let toastTimer = null;
+
+    const fmtRp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+    const isSantriAktif = s => !s.status || s.status === "Aktif";
+    function getSppMonth(tx) {
+      if (MONTHS.includes(String(tx.sppMonth || ""))) return tx.sppMonth;
+      const description = String(tx.desc || "");
+      return MONTHS.find(month => new RegExp(`\\b${month}\\b`, "i").test(description)) || "";
+    }
+
+    const isSppPayment = tx => tx.type === "IN" && Boolean(tx.nis) && (
+      String(tx.account || "").toLowerCase().includes("spp") ||
+      String(tx.account || "").toLowerCase().includes("syahriah") ||
+      /spp|syahriah/i.test(String(tx.desc || ""))
+    );
+
+    function getStudentSavingBalance(nis) {
+      return state.savings
+        .filter(item => item.nis === nis)
+        .reduce((sum, item) => sum + (item.type === "DEPOSIT" ? Number(item.amount || 0) : -Number(item.amount || 0)), 0);
+    }
+
+    function buildSavingBalances() {
+      const balances = new Map();
+      state.savings.forEach(item => {
+        const amount = Number(item.amount || 0) * (item.type === "DEPOSIT" ? 1 : -1);
+        balances.set(item.nis, (balances.get(item.nis) || 0) + amount);
+      });
+      return balances;
+    }
+
+    function normalizeWaPhone(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      if (digits.startsWith("8")) return "62" + digits;
+      return digits;
+    }
+
+    function sha256Hex(input) {
+      const utf8 = unescape(encodeURIComponent(String(input)));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [
+        0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+        0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+      ];
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+      bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      const W = new Array(64);
+      for (let i = 0; i < bytes.length; i += 64) {
+        for (let t = 0; t < 16; t++) {
+          W[t] = (bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+          const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+          W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + temp1) | 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0;
+        H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0;
+        H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    function getPasswordHashes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("thayyiba_pw_hashes") || "{}");
+        return {
+          bendahara: saved.bendahara || DEFAULT_PW_HASHES.bendahara,
+          kyai: saved.kyai || DEFAULT_PW_HASHES.kyai
+        };
+      } catch (_) {
+        return { ...DEFAULT_PW_HASHES };
+      }
+    }
+
+    function verifyPassword(role, rawPw) {
+      return sha256Hex(PW_SALT + String(rawPw || "")) === getPasswordHashes()[role];
+    }
+
+    function togglePwVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      const show = el.type === "password";
+      el.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
+      btn.classList.toggle("text-brand-800", show);
+      btn.classList.toggle("text-stone-400", !show);
+    }
+
+    function showToast(message, tone = "success") {
+      const el = document.getElementById("toast");
+      const dot = document.getElementById("toastDot");
+      document.getElementById("toastMsg").textContent = message;
+      dot.className = "w-1.5 h-1.5 rounded-full " + (tone === "error" ? "bg-rose-400" : tone === "info" ? "bg-amber-400" : "bg-emerald-400");
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function setSyncBadge(label, tone) {
+      const badge = document.getElementById("syncBadge");
+      const styles = {
+        local: ["bg-amber-50 text-amber-800 border-amber-200/70", "bg-amber-500"],
+        syncing: ["bg-stone-100 text-stone-600 border-stone-200", "bg-stone-400 animate-pulse"],
+        connected: ["bg-emerald-50 text-emerald-800 border-emerald-200/70", "bg-emerald-500"],
+        error: ["bg-rose-50 text-rose-700 border-rose-200/70", "bg-rose-500"]
+      };
+      const [cls, dot] = styles[tone] || styles.local;
+      badge.className = `inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full border ${cls}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span><span>${esc(label)}</span>`;
+    }
+
+    /* ==================== AUTH FLOW ==================== */
+
+    function selectGateRole(role) {
+      gateRole = role;
+      const isKyai = role === "kyai";
+      document.getElementById("gateRoleBendahara").className = isKyai
+        ? "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all"
+        : "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all";
+      document.getElementById("gateRoleKyai").className = isKyai
+        ? "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-brass-600 shadow-sm transition-all"
+        : "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all";
+      document.getElementById("gatePwLabel").textContent = isKyai ? "Password Mode Pantau Kyai" : "Password Mode Bendahara";
+      document.getElementById("gateSubmitText").textContent = isKyai ? "Lihat Data Santri (Kyai)" : "Masuk Kelola Data Santri";
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("gatePassword").value = "";
+      document.getElementById("gatePassword").focus();
+    }
+
+    async function handleGateLogin(e) {
+      e.preventDefault();
+      const password = document.getElementById("gatePassword").value;
+      const error = document.getElementById("authError");
+      try {
+        if (state.scriptUrl) {
+          await ThayyibaAuth.login(state.scriptUrl, gateRole, password);
+          pendingBackendPassword = "";
+        } else {
+          if (!verifyPassword(gateRole, password)) throw new Error("Password tidak sesuai.");
+          pendingBackendPassword = password;
+        }
+        error.classList.add("hidden");
+        document.getElementById("gatePassword").value = "";
+        enterApp(gateRole);
+      } catch (err) {
+        error.textContent = err.message || "Login gagal.";
+        error.classList.remove("hidden");
+        if (window.matchMedia("(pointer: fine)").matches) {
+          document.getElementById("gatePassword").select();
+        }
+      }
+    }
+
+    function enterApp(role) {
+      try {
+        setRole(role);
+      } catch (err) {
+        console.error("Gagal menyiapkan halaman Data Santri", err);
+        document.getElementById("authError").textContent = "Halaman gagal dimuat. Muat ulang dan coba lagi.";
+        document.getElementById("authError").classList.remove("hidden");
+        return;
+      }
+      sessionStorage.setItem("thayyiba_auth_role", role);
+      sessionStorage.removeItem("thayyiba_santri_auth_role");
+      document.getElementById("authGate").classList.add("hidden");
+      const appShell = document.getElementById("appShell");
+      appShell.classList.remove("hidden");
+      if (state.scriptUrl) {
+        appShell.inert = true;
+        appShell.setAttribute("aria-busy", "true");
+        renderSantriTable();
+        syncFromSheets().finally(() => {
+          appShell.inert = false;
+          appShell.removeAttribute("aria-busy");
+        });
+      } else {
+        renderSantriTable();
+        openConfigModal();
+      }
+    }
+
+    function logout() {
+      ThayyibaAuth.clear();
+      pendingBackendPassword = "";
+      sessionStorage.removeItem("thayyiba_auth_role");
+      sessionStorage.removeItem("thayyiba_santri_auth_role");
+      closeConfigModal();
+      closeSantriModal();
+      closeSantriDetailModal();
+      closeSwitchAuthModal();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authGate").classList.remove("hidden");
+      selectGateRole(state.role);
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.body.dataset.userRole = role;
+      window.dispatchEvent(new CustomEvent("thayyiba:rolechange", { detail: { role: role } }));
+      closeSantriDetailModal();
+      closeSppPaymentModal();
+      const isKyai = role === "kyai";
+      document.getElementById("kyaiNotice").classList.toggle("hidden", !isKyai);
+      document.getElementById("btnAddSantri").classList.toggle("hidden", isKyai);
+      ["btnSantriPrint", "btnSantriPrintLeadership", "btnSantriExcel", "btnSantriWord", "btnSantriCsv", "btnSantriImportCsv"].forEach(id =>
+        document.getElementById(id).classList.toggle("hidden", isKyai)
+      );
+      document.getElementById("btnRoleBendahara").className = isKyai
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all";
+      document.getElementById("btnRoleKyai").className = isKyai
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brass-600 shadow-sm transition-all"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all";
+      renderSantriTable();
+    }
+
+    function requestRoleSwitch(targetRole) {
+      if (sessionStorage.getItem("thayyiba_auth_role") === targetRole && state.role === targetRole) return;
+      pendingSwitchRole = targetRole;
+      const label = targetRole === "kyai" ? "Mode Pantau Kyai" : "Mode Bendahara";
+      document.getElementById("switchAuthTitle").textContent = `Masuk ke ${label}`;
+      document.getElementById("switchAuthDesc").textContent = `Masukkan password ${label} untuk berpindah mode.`;
+      document.getElementById("switchPwInput").value = "";
+      document.getElementById("switchPwInput").type = "password";
+      document.getElementById("switchAuthError").classList.add("hidden");
+      document.getElementById("switchAuthModal").classList.replace("hidden", "flex");
+      setTimeout(() => document.getElementById("switchPwInput").focus(), 40);
+    }
+
+    function closeSwitchAuthModal() {
+      pendingSwitchRole = null;
+      document.getElementById("switchAuthModal").classList.replace("flex", "hidden");
+    }
+
+    async function handleSwitchAuth(e) {
+      e.preventDefault();
+      if (!pendingSwitchRole) return;
+      const pw = document.getElementById("switchPwInput").value;
+      const errEl = document.getElementById("switchAuthError");
+      try {
+        if (state.scriptUrl) {
+          await ThayyibaAuth.login(state.scriptUrl, pendingSwitchRole, pw);
+        } else if (!verifyPassword(pendingSwitchRole, pw)) {
+          throw new Error("Password tidak sesuai. Silakan coba lagi.");
+        }
+      } catch (err) {
+        errEl.textContent = err.message || "Login gagal.";
+        errEl.classList.remove("hidden");
+        document.getElementById("switchPwInput").select();
+        return;
+      }
+      const nextRole = pendingSwitchRole;
+      sessionStorage.setItem("thayyiba_auth_role", nextRole);
+      sessionStorage.removeItem("thayyiba_santri_auth_role");
+      closeSwitchAuthModal();
+      setRole(nextRole);
+      if (state.scriptUrl) await syncFromSheets();
+      showToast(`Berhasil masuk ke mode ${nextRole === "kyai" ? "Pantau Kyai" : "Bendahara"}`);
+    }
+
+    /* ==================== SHEETS SYNC ==================== */
+
+    async function postToSheets(payload) {
+      return ThayyibaAuth.request(state.scriptUrl, payload);
+    }
+
+    async function syncFromSheets() {
+      if (!state.scriptUrl) return openConfigModal();
+      const icon = document.getElementById("refreshIcon");
+      icon.classList.add("animate-spin");
+      setSyncBadge("Menyinkronkan...", "syncing");
+      try {
+        const data = await ThayyibaAuth.request(state.scriptUrl, { action: "sync" });
+        state.students = data.students || [];
+        state.transactions = data.transactions || [];
+        state.savings = data.savings || [];
+        localStorage.setItem("thayyiba_students", JSON.stringify(state.students));
+        localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+        localStorage.setItem("thayyiba_savings", JSON.stringify(state.savings));
+        setSyncBadge("Terhubung Sheets", "connected");
+        renderSantriTable();
+        showToast("Data santri berhasil disinkronkan");
+      } catch (err) {
+        setSyncBadge("Gagal Sync", "error");
+        showToast(err.message || "Gagal menyinkronkan data santri.", "error");
+        if (!ThayyibaAuth.isOnlineSession()) logout();
+      } finally {
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById("configModal").classList.replace("hidden", "flex");
+    }
+    function closeConfigModal() { document.getElementById("configModal").classList.replace("flex", "hidden"); }
+
+    /* ==================== CRUD SANTRI ==================== */
+
+    function openSantriModal(editNis = "") {
+      if (state.role !== "bendahara") return;
+      const form = document.getElementById("santriForm");
+      form.reset();
+      document.getElementById("stEditNis").value = "";
+      document.getElementById("stEditRowNumber").value = "";
+      RupiahInput.set("stSpp", 350000);
+      document.getElementById("stGender").value = "Putra";
+      document.getElementById("stStatus").value = "Aktif";
+
+      if (editNis) {
+        const st = state.students.find(s => s.nis === editNis);
+        if (st) {
+          document.getElementById("santriModalTitle").textContent = "Edit Data Santri";
+          document.getElementById("btnSaveSantri").textContent = "Simpan Perubahan";
+          document.getElementById("stEditNis").value = st.nis;
+          document.getElementById("stEditRowNumber").value = st.rowNumber || "";
+          document.getElementById("stNis").value = st.nis || "";
+          document.getElementById("stName").value = st.name || "";
+          document.getElementById("stGender").value = st.gender || "Putra";
+          document.getElementById("stKelas").value = st.kelas || "";
+          document.getElementById("stEntryDate").value = st.entryDate || "";
+          document.getElementById("stWali").value = st.wali || "";
+          document.getElementById("stPhone").value = st.phone || "";
+          document.getElementById("stAddress").value = st.address || "";
+          RupiahInput.set("stSpp", Number(st.spp ?? 350000));
+          document.getElementById("stStatus").value = st.status || "Aktif";
+          document.getElementById("stNotes").value = st.notes || "";
+        }
+      } else {
+        document.getElementById("santriModalTitle").textContent = "Tambah Data Santri";
+        document.getElementById("btnSaveSantri").textContent = "Simpan Santri";
+      }
+      document.getElementById("santriModal").classList.replace("hidden", "flex");
+    }
+    function closeSantriModal() { document.getElementById("santriModal").classList.replace("flex", "hidden"); }
+
+    async function saveStudent(event) {
+      if (event) event.preventDefault();
+      if (state.role !== "bendahara") return;
+      const editNis = document.getElementById("stEditNis").value.trim();
+      const editRowNumber = Number(document.getElementById("stEditRowNumber").value) || 0;
+      const nis = document.getElementById("stNis").value.trim();
+      const name = document.getElementById("stName").value.trim();
+
+      if (!nis || !name) return showToast("NIS dan Nama wajib diisi", "error");
+      const duplicate = state.students.find(s => s.nis === nis && s.nis !== editNis);
+      if (duplicate) return showToast(`NIS ${nis} sudah digunakan (${duplicate.name})`, "error");
+
+      const rawSpp = document.getElementById("stSpp").value;
+      const sppVal = rawSpp === "" ? 350000 : RupiahInput.get("stSpp");
+
+      const payload = {
+        action: "save_student",
+        oldNis: editNis || undefined,
+        rowNumber: editRowNumber || undefined,
+        nis,
+        name,
+        gender: document.getElementById("stGender").value || "Putra",
+        kelas: document.getElementById("stKelas").value.trim(),
+        entryDate: document.getElementById("stEntryDate").value,
+        wali: document.getElementById("stWali").value.trim(),
+        phone: document.getElementById("stPhone").value.trim(),
+        address: document.getElementById("stAddress").value.trim(),
+        spp: sppVal,
+        status: document.getElementById("stStatus").value || "Aktif",
+        notes: document.getElementById("stNotes").value.trim()
+      };
+
+      const btn = document.getElementById("btnSaveSantri");
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        if (state.scriptUrl) {
+          await postToSheets(payload);
+          await syncFromSheets();
+        } else {
+          const record = { ...payload };
+          delete record.action;
+          delete record.oldNis;
+          delete record.rowNumber;
+          const idx = editNis ? state.students.findIndex(s => s.nis === editNis) : -1;
+          if (idx >= 0) {
+            state.students[idx] = record;
+            if (editNis !== nis || state.transactions.some(t => t.nis === editNis)) {
+              state.transactions = state.transactions.map(t =>
+                t.nis === editNis ? { ...t, nis, studentName: name } : t
+              );
+              localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+            }
+            if (editNis !== nis || state.savings.some(sv => sv.nis === editNis)) {
+              state.savings = state.savings.map(sv =>
+                sv.nis === editNis ? { ...sv, nis, studentName: name } : sv
+              );
+              localStorage.setItem("thayyiba_savings", JSON.stringify(state.savings));
+            }
+          } else {
+            state.students.push(record);
+          }
+          localStorage.setItem("thayyiba_students", JSON.stringify(state.students));
+          renderSantriTable();
+          showToast(idx >= 0 ? "Data santri diperbarui" : "Santri baru ditambahkan");
+        }
+        closeSantriModal();
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Gagal menyimpan data santri", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function deleteStudent(nis) {
+      if (state.role !== "bendahara") return;
+      const st = state.students.find(s => s.nis === nis);
+      if (!st) return;
+      const txCount = state.transactions.filter(t => t.nis === nis).length;
+      const svCount = state.savings.filter(sv => sv.nis === nis).length;
+      if (txCount || svCount) {
+        showToast("Data tidak dapat dihapus karena memiliki riwayat keuangan. Ubah status menjadi Non-Aktif agar riwayat tetap utuh.", "error");
+        return;
+      }
+      if (!confirm(`Hapus data santri "${st.name}" (${st.nis})?`)) return;
+
+      try {
+        if (state.scriptUrl) {
+          await postToSheets({ action: "delete_student", nis: st.nis, rowNumber: st.rowNumber || 0 });
+          await syncFromSheets();
+        } else {
+          state.students = state.students.filter(s => s.nis !== nis);
+          localStorage.setItem("thayyiba_students", JSON.stringify(state.students));
+          renderSantriTable();
+          showToast("Data santri dihapus", "info");
+        }
+        closeSantriDetailModal();
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Gagal menghapus data santri", "error");
+      }
+    }
+
+    /* ==================== RENDERING ==================== */
+
+    function statusBadgeHtml(status) {
+      const st = status || "Aktif";
+      const map = {
+        "Aktif": "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+        "Cuti": "bg-amber-50 text-amber-700 border-amber-200/70",
+        "Lulus": "bg-sky-50 text-sky-700 border-sky-200/70",
+        "Non-Aktif": "bg-stone-100 text-stone-600 border-stone-200"
+      };
+      return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${map[st] || map["Non-Aktif"]}">${esc(st)}</span>`;
+    }
+
+    function getSantriYearTx(nis) {
+      const yr = document.getElementById("filterYear").value;
+      const month = document.getElementById("santriMonthFilter").value;
+      return state.transactions.filter(t => {
+        if (t.nis !== nis || !isSppPayment(t)) return false;
+        if (yr !== "ALL" && !String(t.date).startsWith(yr)) return false;
+        if (!getSppMonth(t)) return false;
+        if (month !== "ALL" && getSppMonth(t) !== month) return false;
+        return true;
+      });
+    }
+
+    function buildSantriSppIndex() {
+      const byStudent = new Map();
+      state.transactions.forEach(tx => {
+        if (!isSppPayment(tx)) return;
+        const entry = byStudent.get(tx.nis) || { transactions: [], yearly: {}, unassignedByYear: new Map() };
+        entry.transactions.push(tx);
+        const month = getSppMonth(tx);
+        const txYear = String(tx.date || "").slice(0, 4);
+        if (!month) {
+          entry.unassignedByYear.set(txYear, (entry.unassignedByYear.get(txYear) || 0) + 1);
+        } else if (/^\d{4}$/.test(txYear)) {
+          const yearly = entry.yearly[txYear] || {};
+          yearly[month] = (yearly[month] || 0) + Number(tx.amount || 0);
+          entry.yearly[txYear] = yearly;
+        }
+        byStudent.set(tx.nis, entry);
+      });
+      return byStudent;
+    }
+
+    function getSantriSppSummary(nis, tariff, months, sppIndex) {
+      const year = document.getElementById("filterYear").value;
+      const indexedStudent = sppIndex && sppIndex.get(nis);
+      let yearly = {};
+      let reportYears;
+      let unassigned;
+      if (sppIndex) {
+        if (indexedStudent) {
+          Object.keys(indexedStudent.yearly).forEach(txYear => {
+            if (year !== "ALL" && txYear !== year) return;
+            yearly[txYear] = {};
+            months.forEach(month => {
+              const paid = indexedStudent.yearly[txYear][month];
+              if (paid) yearly[txYear][month] = paid;
+            });
+          });
+        }
+        reportYears = ThayyibaSpp.years(
+          year,
+          indexedStudent ? indexedStudent.transactions : [],
+          String(new Date().getFullYear())
+        );
+        unassigned = indexedStudent
+          ? Array.from(indexedStudent.unassignedByYear.entries()).reduce((count, entry) =>
+              count + (year === "ALL" || entry[0] === year ? entry[1] : 0), 0)
+          : 0;
+      } else {
+        getSantriYearTx(nis).forEach(tx => {
+          const month = getSppMonth(tx);
+          const txYear = String(tx.date || "").slice(0, 4);
+          if (!month || !/^\d{4}$/.test(txYear)) return;
+          const monthly = yearly[txYear] || {};
+          monthly[month] = (monthly[month] || 0) + Number(tx.amount || 0);
+          yearly[txYear] = monthly;
+        });
+        reportYears = ThayyibaSpp.years(
+          year,
+          state.transactions.filter(tx => tx.nis === nis && isSppPayment(tx)),
+          String(new Date().getFullYear())
+        );
+        unassigned = state.transactions.filter(tx =>
+          tx.nis === nis && isSppPayment(tx) && !getSppMonth(tx) &&
+          (year === "ALL" || String(tx.date || "").startsWith(year))
+        ).length;
+      }
+      const totals = ThayyibaSpp.summarizeByYear(yearly, tariff, months, reportYears);
+      const monthly = {};
+      months.forEach(month => {
+        monthly[month] = totals.byMonth[month].paid;
+      });
+      return {
+        monthly: monthly,
+        byMonth: totals.byMonth,
+        totalPaid: totals.paid,
+        arrears: totals.arrears,
+        excess: totals.overpayment,
+        paidMonths: totals.paidMonths,
+        periodCount: totals.periodCount,
+        years: reportYears,
+        unassigned: unassigned
+      };
+    }
+
+    function setSantriSmartFilter(filter) {
+      santriSmartFilter = filter;
+      document.querySelectorAll("[data-santri-chip]").forEach(button => {
+        const active = button.dataset.santriChip === filter;
+        button.setAttribute("aria-pressed", String(active));
+        button.className = active
+          ? "rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[11px] font-semibold text-brand-800"
+          : "rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-600";
+      });
+      renderSantriTable();
+    }
+
+    function resetSantriFilters() {
+      document.getElementById("filterSearch").value = "";
+      document.getElementById("santriGenderFilter").value = "ALL";
+      document.getElementById("santriStatusFilter").value = "ALL";
+      document.getElementById("filterYear").value = "ALL";
+      document.getElementById("santriMonthFilter").value = "ALL";
+      setSantriSmartFilter("all");
+    }
+
+    function renderSantriTable() {
+      const total = state.students.length;
+      const activeList = state.students.filter(isSantriAktif);
+      const monthlyTarget = activeList.reduce((sum, s) => sum + Number(s.spp ?? 350000), 0);
+      const savingBalances = buildSavingBalances();
+      const totalSavings = state.savings.reduce((sum, sv) => sum + (sv.type === "DEPOSIT" ? Number(sv.amount || 0) : -Number(sv.amount || 0)), 0);
+
+      document.getElementById("statSantriTotal").textContent = total;
+      document.getElementById("statSantriActive").textContent = activeList.length;
+      document.getElementById("statSantriSavings").textContent = fmtRp(totalSavings);
+      document.getElementById("statSantriMonthly").textContent = fmtRp(monthlyTarget);
+
+      const q = document.getElementById("filterSearch").value.toLowerCase();
+      const selectedSppMonth = document.getElementById("santriMonthFilter").value;
+      const monthsToTrack = selectedSppMonth === "ALL" ? MONTHS : [selectedSppMonth];
+      const sppIndex = buildSantriSppIndex();
+      const sppSummaries = new Map();
+      const getSummary = student => {
+        if (!sppSummaries.has(student.nis)) {
+          sppSummaries.set(student.nis, getSantriSppSummary(
+            student.nis,
+            Number(student.spp ?? 350000),
+            monthsToTrack,
+            sppIndex
+          ));
+        }
+        return sppSummaries.get(student.nis);
+      };
+      const stFilter = document.getElementById("santriStatusFilter").value;
+      const genderFilter = document.getElementById("santriGenderFilter").value;
+
+      const filtered = state.students.filter(s => {
+        const st = s.status || "Aktif";
+        const gd = s.gender || "Putra";
+        if (stFilter !== "ALL" && st !== stFilter) return false;
+        if (genderFilter !== "ALL" && gd !== genderFilter) return false;
+        if (q && !(`${s.nis} ${s.name} ${s.kelas} ${s.wali} ${s.phone} ${s.address}`.toLowerCase().includes(q))) return false;
+        const summary = getSummary(s);
+        if (santriSmartFilter === "unpaid" && summary.arrears <= 0) return false;
+        if (santriSmartFilter === "anomaly" && summary.excess <= 0 && summary.unassigned <= 0) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("santriTableBody");
+      if (!filtered.length) {
+        const emptyAction = state.role === "bendahara" && !total
+          ? `<button onclick="openSantriModal()" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-800 hover:bg-brand-700 px-3.5 py-2 rounded-xl transition">+ Tambah Santri Pertama</button>`
+          : "";
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-16 px-4 text-center">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-stone-100 text-stone-400 mb-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="text-sm font-medium text-stone-600">${total ? "Santri tidak ditemukan" : "Belum ada data santri"}</div>
+              <div class="text-xs text-stone-400 mt-1">${total ? "Coba ubah kata kunci pencarian atau filter." : "Tambahkan identitas santri, wali, dan tarif SPP bulanan."}</div>
+              ${emptyAction}
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const tarif = Number(s.spp ?? 350000);
+        const savingBal = savingBalances.get(s.nis) || 0;
+        const summary = getSummary(s);
+        const lunasCount = summary.paidMonths;
+        const periodCount = summary.periodCount;
+        const pct = periodCount ? Math.min(100, Math.round((lunasCount / periodCount) * 100)) : 0;
+        const waNum = normalizeWaPhone(s.phone);
+        const metaParts = [s.gender, state.role === "kyai" ? "" : s.address].filter(Boolean).join(" · ");
+
+        const actions = state.role === "bendahara"
+          ? `<div class="inline-flex items-center gap-1.5">
+              <button onclick="openSantriDetail('${esc(s.nis)}')" class="px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 text-xs font-medium text-brand-700 hover:bg-brand-100 transition">Detail</button>
+              <details class="relative">
+                <summary class="cursor-pointer list-none rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-stone-600 hover:border-brand-300">Aksi</summary>
+                <div class="absolute right-0 z-20 mt-1 grid min-w-28 gap-1 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg">
+                  <button onclick="openSantriModal('${esc(s.nis)}')" class="rounded-lg px-2.5 py-1.5 text-left text-xs text-stone-700 hover:bg-stone-50">Edit</button>
+                  <button onclick="deleteStudent('${esc(s.nis)}')" class="rounded-lg px-2.5 py-1.5 text-left text-xs text-rose-700 hover:bg-rose-50">Hapus</button>
+                </div>
+              </details>
+            </div>`
+          : `<button onclick="openSantriDetail('${esc(s.nis)}')" class="text-xs font-medium text-brand-700 hover:underline">Detail</button>`;
+
+        return `
+          <tr class="hover:bg-stone-50/70 transition-colors">
+            <td class="py-3 px-3 font-mono text-xs text-stone-500 whitespace-nowrap">${esc(s.nis)}</td>
+            <td class="py-3 px-3">
+              <button onclick="openSantriDetail('${esc(s.nis)}')" class="text-left group">
+                <div class="font-medium text-brand-900 group-hover:underline">${esc(s.name)}</div>
+                ${metaParts ? `<div class="text-[11px] text-stone-400 mt-0.5">${esc(metaParts)}</div>` : ""}
+              </button>
+            </td>
+            <td class="py-3 px-3 text-xs text-stone-700 whitespace-nowrap">${s.kelas ? esc(s.kelas) : '<span class="text-stone-300">—</span>'}</td>
+            <td class="py-3 px-3 text-xs">
+              ${state.role === "kyai"
+                ? '<span class="text-stone-400">Data wali disembunyikan</span>'
+                : `<div class="text-stone-800">${s.wali ? esc(s.wali) : '<span class="text-stone-400">Belum diinput</span>'}</div>
+              ${s.phone ? (waNum
+                ? `<a href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:underline mt-0.5 tabular-nums">${esc(s.phone)}</a>`
+                : `<div class="text-[11px] text-stone-400 mt-0.5 tabular-nums">${esc(s.phone)}</div>`)
+                : ""}`}
+            </td>
+            <td class="py-3 px-3 text-right text-xs font-medium text-stone-900 tabular-nums whitespace-nowrap">${fmtRp(tarif)}</td>
+            <td class="py-3 px-3 text-right text-xs font-semibold ${savingBal > 0 ? "text-sky-800" : "text-stone-400"} tabular-nums whitespace-nowrap">${fmtRp(savingBal)}</td>
+            <td class="py-3 px-3 min-w-[130px]">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="whitespace-nowrap font-medium text-stone-700 tabular-nums">${tarif === 0 ? "Bebas SPP" : `${lunasCount}/${periodCount} bln`}</span>
+                <span class="whitespace-nowrap text-right text-stone-400 tabular-nums">${fmtRp(summary.totalPaid)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadgeHtml(s.status)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap no-print">${actions}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function openSantriDetail(nis) {
+      const s = state.students.find(item => item.nis === nis);
+      if (!s) return;
+      const tarif = Number(s.spp ?? 350000);
+      const savingBal = getStudentSavingBalance(nis);
+      const yr = document.getElementById("filterYear").value;
+      const selectedSppMonth = document.getElementById("santriMonthFilter").value;
+      const monthsToTrack = selectedSppMonth === "ALL" ? MONTHS : [selectedSppMonth];
+      const summary = getSantriSppSummary(nis, tarif, monthsToTrack);
+      const totalPaid = summary.totalPaid;
+      const tunggakan = summary.arrears;
+      const unassignedSppCount = summary.unassigned;
+      const waNum = state.role === "bendahara" ? normalizeWaPhone(s.phone) : "";
+      const message = `Assalamu'alaikum ${s.wali || "Bapak/Ibu"}, mohon izin menginformasikan rekap santri atas nama ${s.name} (${s.nis}) periode ${yr === "ALL" ? "semua tahun" : yr}${selectedSppMonth === "ALL" ? "" : ` · ${selectedSppMonth}`}: SPP terbayar ${fmtRp(totalPaid)}, sisa tagihan periode ${fmtRp(tunggakan)}, saldo tabungan santri ${fmtRp(savingBal)}. Terima kasih.`;
+      const waMsg = encodeURIComponent(message);
+
+      document.getElementById("detailSubtitle").textContent = `NIS ${s.nis} · ${s.kelas || "Belum ada kelas"}`;
+
+      const monthGrid = monthsToTrack.map(m => {
+        const monthSummary = summary.byMonth[m];
+        const paid = monthSummary.paid;
+        const target = monthSummary.target;
+        const editMonth = state.role === "bendahara" && tarif > 0
+          ? `<button type="button" onclick="openSppPaymentModal('${esc(s.nis)}','${esc(m)}')" class="block mx-auto mt-1 text-[10px] font-medium text-brand-700 hover:underline">Edit SPP</button>`
+          : "";
+        if (tarif === 0) {
+          return `<div class="rounded-xl border border-sky-200/70 bg-sky-50/70 px-3 py-2 text-center">
+            <div class="text-[11px] font-medium text-sky-800">${m.slice(0, 3)}</div>
+            <div class="text-[10px] font-semibold text-sky-700 mt-0.5">Bebas SPP</div>
+            ${paid > 0 ? `<div class="text-[10px] text-amber-700 mt-0.5">${fmtRp(paid)} perlu cek</div>` : ""}
+          </div>`;
+        }
+        if (monthSummary.overpayment > 0 && monthSummary.arrears > 0) {
+          return `<div class="rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-2 text-center">
+            <div class="text-[11px] font-medium text-amber-800">${m.slice(0, 3)}</div>
+            <div class="text-[10px] font-semibold text-amber-800 mt-0.5">Perlu cek</div>
+            <div class="text-[10px] text-stone-500">${fmtRp(paid)} / ${fmtRp(target)}</div>
+            ${editMonth}
+          </div>`;
+        }
+        if (monthSummary.overpayment > 0) {
+          return `<div class="rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-2 text-center">
+            <div class="text-[11px] font-medium text-amber-800">${m.slice(0, 3)}</div>
+            <div class="text-[10px] font-semibold text-amber-800 mt-0.5">Lebih ${fmtRp(monthSummary.overpayment)}</div>
+            <div class="text-[10px] text-stone-500">${fmtRp(paid)} / ${fmtRp(target)}</div>
+            ${editMonth}
+          </div>`;
+        }
+        if (monthSummary.arrears === 0) {
+          return `<div class="rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2 text-center">
+            <div class="text-[11px] font-medium text-emerald-800">${m.slice(0, 3)}</div>
+            <div class="text-[10px] font-semibold text-emerald-700 mt-0.5">Lunas</div>
+            <div class="text-[10px] text-stone-500">${fmtRp(paid)} / ${fmtRp(target)}</div>
+            ${editMonth}
+          </div>`;
+        }
+        if (paid > 0) {
+          return `<div class="rounded-xl border border-amber-200/70 bg-amber-50/70 px-3 py-2 text-center">
+            <div class="text-[11px] font-medium text-amber-800">${m.slice(0, 3)}</div>
+            <div class="text-[10px] font-semibold text-amber-700 mt-0.5 tabular-nums">${fmtRp(paid)}</div>
+            <div class="text-[10px] text-stone-500">${fmtRp(paid)} / ${fmtRp(target)}</div>
+            ${editMonth}
+          </div>`;
+        }
+        return `<div class="rounded-xl border border-stone-200/70 bg-stone-50/70 px-3 py-2 text-center">
+          <div class="text-[11px] font-medium text-stone-500">${m.slice(0, 3)}</div>
+          <div class="text-[10px] text-stone-400 mt-0.5">Belum</div>
+          ${editMonth}
+        </div>`;
+      }).join("");
+
+      const infoRow = (label, value) => `
+        <div>
+          <div class="text-[11px] font-medium uppercase tracking-[0.06em] text-stone-400">${label}</div>
+          <div class="text-xs font-medium text-stone-800 mt-0.5">${value}</div>
+        </div>`;
+
+      document.getElementById("santriDetailBody").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="text-lg font-semibold text-brand-900">${esc(s.name)}</div>
+            <div class="text-xs text-stone-500 mt-0.5">${esc(s.gender || "—")} · Tarif SPP <span class="font-semibold text-stone-800 tabular-nums">${fmtRp(tarif)}</span> / bulan</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200/70 tabular-nums">Tabungan: ${fmtRp(savingBal)}</span>
+            ${statusBadgeHtml(s.status)}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-stone-50/80 border border-stone-200/70">
+          ${infoRow("Kelas / Kamar", s.kelas ? esc(s.kelas) : "—")}
+          ${infoRow("Tanggal Masuk", s.entryDate ? esc(s.entryDate) : "—")}
+          ${state.role === "bendahara" ? `
+            ${infoRow("Wali Santri", s.wali ? esc(s.wali) : "Belum diinput")}
+            ${infoRow("Kontak Wali", s.phone ? esc(s.phone) : "Belum diinput")}
+            <div class="col-span-2">${infoRow("Alamat Asal", s.address ? esc(s.address) : "Belum diinput")}</div>
+            ${s.notes ? `<div class="col-span-2 sm:col-span-3 pt-2 border-t border-stone-200/70">${infoRow("Catatan", esc(s.notes))}</div>` : ""}
+          ` : `<div class="col-span-2 sm:col-span-3 text-xs text-stone-500">Informasi wali dan alamat hanya dapat dilihat Bendahara.</div>`}
+        </div>
+
+        <div>
+          ${unassignedSppCount && state.role === "bendahara" ? `<div class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">${unassignedSppCount} pembayaran SPP belum memiliki bulan yang dikenali dan tidak masuk ke progres. Lengkapi bulan SPP pada transaksi tersebut.</div>` : ""}
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-[0.06em] text-stone-500">Status SPP (${yr === "ALL" ? "Semua Tahun" : esc(yr)}${selectedSppMonth === "ALL" ? "" : ` · ${esc(selectedSppMonth)}`})</div>
+              ${yr === "ALL" ? `<div class="mt-0.5 text-[10px] text-stone-400">Target dihitung per bulan untuk tahun ${esc(summary.years.join(", "))}.</div>` : ""}
+            </div>
+            <div class="text-xs tabular-nums">
+              <span class="text-emerald-700 font-semibold">Terbayar ${fmtRp(totalPaid)}</span>
+              <span class="text-stone-300 mx-1.5">·</span>
+              <span class="text-rose-600 font-semibold">Sisa ${fmtRp(tunggakan)}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">${monthGrid}</div>
+        </div>
+      `;
+
+      const payBtn = state.role === "bendahara" && isSantriAktif(s)
+        ? `<a href="index.html?pay=${encodeURIComponent(s.nis)}" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-brand-800 hover:bg-brand-700 text-white transition">Catat SPP</a>`
+        : "";
+      const tabunganBtn = `<a href="index.html?tab=tabungan&nis=${encodeURIComponent(s.nis)}" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 transition">Tabungan</a>`;
+      const editBtn = state.role === "bendahara"
+        ? `<button onclick="closeSantriDetailModal(); openSantriModal('${esc(s.nis)}')" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition">Edit Data</button>`
+        : "";
+      const waBtn = waNum
+        ? `<a href="https://wa.me/${esc(waNum)}?text=${waMsg}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 hover:bg-emerald-100 transition">WhatsApp Wali</a>`
+        : "";
+      const copyWaBtn = state.role === "bendahara"
+        ? `<button type="button" onclick="copySppMessage('${esc(s.nis)}')" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50 transition">Salin Pesan WA</button>`
+        : "";
+
+      document.getElementById("santriDetailFooter").innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">${waBtn}${copyWaBtn}${editBtn}${tabunganBtn}</div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeSantriDetailModal()" class="px-3.5 py-2 text-xs font-medium text-stone-600 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 transition">Tutup</button>
+          ${payBtn}
+        </div>
+      `;
+
+      document.getElementById("santriDetailModal").classList.replace("hidden", "flex");
+    }
+
+    async function copySppMessage(nis) {
+      const student = state.students.find(item => item.nis === nis);
+      if (!student) return showToast("Data santri tidak ditemukan.", "error");
+      const year = document.getElementById("filterYear").value;
+      const selectedMonth = document.getElementById("santriMonthFilter").value;
+      const months = selectedMonth === "ALL" ? MONTHS : [selectedMonth];
+      const summary = getSantriSppSummary(nis, Number(student.spp ?? 350000), months);
+      const message = `Assalamu'alaikum ${student.wali || "Bapak/Ibu"}, mohon izin menginformasikan rekap santri atas nama ${student.name} (${student.nis}) periode ${year === "ALL" ? "semua tahun" : year}${selectedMonth === "ALL" ? "" : ` · ${selectedMonth}`}: SPP terbayar ${fmtRp(summary.totalPaid)}, sisa tagihan periode ${fmtRp(summary.arrears)}, saldo tabungan santri ${fmtRp(getStudentSavingBalance(nis))}. Terima kasih.`;
+      try {
+        await navigator.clipboard.writeText(message);
+        showToast("Pesan tagihan berhasil disalin.");
+      } catch (error) {
+        showToast("Clipboard tidak tersedia. Buka WhatsApp Wali untuk menyalin pesan.", "error");
+      }
+    }
+
+    function closeSantriDetailModal() {
+      document.getElementById("santriDetailModal").classList.replace("flex", "hidden");
+    }
+
+    function openSppPaymentModal(nis, month) {
+      if (state.role !== "bendahara") return showToast("Mode Pantau Kyai tidak dapat mengubah pembayaran.", "error");
+      const student = state.students.find(s => s.nis === nis);
+      if (!student) return showToast("Data santri tidak ditemukan.", "error");
+      document.getElementById("sppPaymentNis").value = nis;
+      document.getElementById("sppPaymentStudent").textContent = `${student.name} · NIS ${student.nis}`;
+      document.getElementById("sppPaymentMonth").innerHTML = MONTHS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      document.getElementById("sppPaymentMonth").value = month || MONTHS[new Date().getMonth()];
+      loadSppPaymentSelection();
+      document.getElementById("sppPaymentModal").classList.replace("hidden", "flex");
+    }
+
+    function loadSppPaymentSelection() {
+      const nis = document.getElementById("sppPaymentNis").value;
+      const month = document.getElementById("sppPaymentMonth").value;
+      const yr = document.getElementById("filterYear").value;
+      const records = state.transactions.filter(t => t.nis === nis && isSppPayment(t) && getSppMonth(t) === month && (yr === "ALL" || String(t.date).startsWith(yr)));
+      const select = document.getElementById("sppPaymentRecord");
+      const selected = select.value;
+      select.innerHTML = `<option value="__NEW__">+ Tambah pembayaran baru</option>` + records.map(t =>
+        `<option value="${esc(t.id)}">${esc(t.date || "Tanpa tanggal")} · ${fmtRp(t.amount)} · ${esc(t.method || "Tunai")}</option>`
+      ).join("");
+      if (records.some(t => t.id === selected)) select.value = selected;
+      else if (records.length) select.value = records[0].id;
+      else select.value = "__NEW__";
+
+      const tx = records.find(t => t.id === select.value);
+      const student = state.students.find(s => s.nis === nis);
+      const yrValue = document.getElementById("filterYear").value;
+      const dateYear = yrValue === "ALL" ? String(new Date().getFullYear()) : yrValue;
+      const today = new Date();
+      const defaultDate = `${dateYear}-${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      document.getElementById("sppPaymentDate").value = tx && /^\d{4}-\d{2}-\d{2}$/.test(String(tx.date)) ? tx.date : defaultDate;
+      document.getElementById("sppPaymentMethod").value = tx?.method || "Tunai";
+      RupiahInput.set("sppPaymentAmount", tx ? Number(tx.amount || 0) : Number(student?.spp ?? 350000));
+    }
+
+    function closeSppPaymentModal() {
+      document.getElementById("sppPaymentModal").classList.replace("flex", "hidden");
+    }
+
+    async function saveSppPayment(e) {
+      e.preventDefault();
+      if (state.role !== "bendahara") return showToast("Mode Pantau Kyai tidak dapat mengubah pembayaran.", "error");
+      if (state.role !== "bendahara") return showToast("Mode Pantau Kyai tidak dapat mengubah pembayaran.", "error");
+      if (!state.scriptUrl) {
+        closeSppPaymentModal();
+        openConfigModal();
+        showToast("Hubungkan Google Sheets untuk menyimpan pembayaran SPP.", "error");
+        return;
+      }
+      const nis = document.getElementById("sppPaymentNis").value;
+      const student = state.students.find(s => s.nis === nis);
+      const month = document.getElementById("sppPaymentMonth").value;
+      const id = document.getElementById("sppPaymentRecord").value;
+      const existing = id === "__NEW__" ? null : state.transactions.find(t => t.id === id);
+      const payload = {
+        action: existing ? "update_transaction" : "add_transaction",
+        id: existing?.id || "",
+        rowNumber: existing?.rowNumber || 0,
+        date: document.getElementById("sppPaymentDate").value,
+        unit: existing?.unit || "Pendidikan / Madrasah",
+        type: "IN",
+        account: String(existing?.account || "").toLowerCase().includes("spp") ? existing.account : "SPP Santri",
+        nis,
+        studentName: student?.name || "",
+        sppMonth: month,
+        desc: existing?.desc || `Pembayaran SPP ${month} - ${student?.name || nis}`,
+        method: document.getElementById("sppPaymentMethod").value,
+        amount: RupiahInput.get("sppPaymentAmount")
+      };
+      const btn = document.getElementById("btnSaveSppPayment");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        await postToSheets(payload);
+        closeSppPaymentModal();
+        await syncFromSheets();
+        openSantriDetail(nis);
+        showToast(existing ? "Pembayaran SPP diperbarui di Google Sheets" : "Pembayaran SPP ditambahkan ke Google Sheets");
+      } catch (err) {
+        showToast(err?.message || "Gagal menyimpan pembayaran SPP", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Pembayaran";
+      }
+    }
+
+    function exportSantriCsv() {
+      if (state.role !== "bendahara") return showToast("Ekspor data pribadi hanya tersedia untuk Bendahara.", "error");
+      if (!state.students.length) return showToast("Belum ada data santri untuk diekspor", "info");
+      const headers = ["NIS", "Nama Lengkap", "Jenis Kelamin", "Kelas / Kamar", "Tanggal Masuk", "Nama Wali", "No HP Wali", "Alamat", "Tarif SPP", "Saldo Tabungan", "Status", "Catatan"];
+      const csvEsc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const savingBalances = buildSavingBalances();
+      const rows = state.students.map(s => [
+        s.nis, s.name, s.gender || "", s.kelas || "", s.entryDate || "",
+        s.wali || "", s.phone || "", s.address || "", Number(s.spp ?? 350000),
+        savingBalances.get(s.nis) || 0, s.status || "Aktif", s.notes || ""
+      ].map(csvEsc).join(","));
+      const csv = "\uFEFF" + [headers.map(csvEsc).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `data-santri-thayyiba-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV data santri berhasil diunduh");
+    }
+
+    let santriImportPreview = [];
+    let santriImportErrors = [];
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (quoted) {
+          if (char === '"' && text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else if (char === '"') {
+            quoted = false;
+          } else {
+            field += char;
+          }
+        } else if (char === '"' && field === "") {
+          quoted = true;
+        } else if (char === ",") {
+          row.push(field);
+          field = "";
+        } else if (char === "\n" || char === "\r") {
+          row.push(field);
+          if (row.some(value => value.trim() !== "")) rows.push(row);
+          row = [];
+          field = "";
+          if (char === "\r" && text[i + 1] === "\n") i++;
+        } else {
+          field += char;
+        }
+      }
+      if (quoted) throw new Error("CSV memiliki tanda kutip yang tidak berpasangan.");
+      row.push(field);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    function parseCsvMoney(value) {
+      const raw = String(value || "").trim().replace(/^Rp\s*/i, "").replace(/\s/g, "");
+      if (!raw) return { valid: true, value: 350000 };
+      if (!/^(?:\d+|\d{1,3}(?:[.,]\d{3})+)$/.test(raw)) return { valid: false, value: 0 };
+      const amount = Number(raw.replace(/[.,]/g, ""));
+      return { valid: Number.isSafeInteger(amount) && amount >= 0, value: amount };
+    }
+
+    function isValidIsoDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const date = new Date(value + "T00:00:00Z");
+      return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    }
+
+    function previewSantriCsv(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      if (state.role !== "bendahara") return showToast("Import data santri hanya tersedia untuk Bendahara.", "error");
+      santriImportPreview = [];
+      santriImportErrors = [];
+      const status = document.getElementById("csvImportStatus");
+      const previewBody = document.getElementById("csvImportPreviewBody");
+      const errorsBox = document.getElementById("csvImportErrors");
+      const confirmButton = document.getElementById("btnConfirmCsvImport");
+
+      file.text().then(text => {
+        const rows = parseCsvRows(text.replace(/^\uFEFF/, ""));
+        if (rows.length < 2) throw new Error("CSV harus memiliki header dan minimal satu baris data.");
+        const normalizeHeader = value => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const headers = rows[0].map(normalizeHeader);
+        const required = ["nis", "nama lengkap"];
+        required.forEach(header => {
+          if (headers.indexOf(header) < 0) santriImportErrors.push(`Kolom wajib tidak ditemukan: ${header}.`);
+        });
+
+        const existingNis = new Set(state.students.map(student => String(student.nis || "").trim()));
+        const seenNis = new Set();
+        const column = {
+          nis: headers.indexOf("nis"),
+          name: headers.indexOf("nama lengkap"),
+          gender: headers.indexOf("jenis kelamin"),
+          kelas: headers.indexOf("kelas / kamar"),
+          entryDate: headers.indexOf("tanggal masuk"),
+          wali: headers.indexOf("nama wali"),
+          phone: headers.indexOf("no hp wali"),
+          address: headers.indexOf("alamat"),
+          spp: headers.indexOf("tarif spp"),
+          status: headers.indexOf("status"),
+          notes: headers.indexOf("catatan")
+        };
+        rows.slice(1).forEach((cells, index) => {
+          const line = index + 2;
+          const cell = key => column[key] < 0 ? "" : String(cells[column[key]] || "").trim();
+          const nis = cell("nis");
+          const name = cell("name");
+          if (!nis && !name && cells.every(value => !String(value || "").trim())) return;
+          if (!nis || !name) {
+            santriImportErrors.push(`Baris ${line}: NIS dan nama wajib diisi.`);
+            return;
+          }
+          if (existingNis.has(nis)) santriImportErrors.push(`Baris ${line}: NIS ${nis} sudah terdaftar.`);
+          if (seenNis.has(nis)) santriImportErrors.push(`Baris ${line}: NIS ${nis} duplikat di dalam file.`);
+          seenNis.add(nis);
+
+          const genderValue = cell("gender") || "Putra";
+          const statusValue = cell("status") || "Aktif";
+          if (["Putra", "Putri"].indexOf(genderValue) < 0) santriImportErrors.push(`Baris ${line}: jenis kelamin harus Putra atau Putri.`);
+          if (["Aktif", "Cuti", "Lulus", "Non-Aktif"].indexOf(statusValue) < 0) santriImportErrors.push(`Baris ${line}: status santri tidak dikenali.`);
+
+          const date = cell("entryDate");
+          if (date && !isValidIsoDate(date)) santriImportErrors.push(`Baris ${line}: tanggal masuk harus tanggal nyata berformat YYYY-MM-DD.`);
+
+          const parsedSpp = parseCsvMoney(cell("spp"));
+          const spp = parsedSpp.value;
+          if (!parsedSpp.valid) santriImportErrors.push(`Baris ${line}: tarif SPP tidak valid.`);
+          santriImportPreview.push({
+            nis: nis,
+            name: name,
+            gender: genderValue,
+            kelas: cell("kelas"),
+            entryDate: date,
+            wali: cell("wali"),
+            phone: cell("phone"),
+            address: cell("address"),
+            spp: spp,
+            status: statusValue,
+            notes: cell("notes")
+          });
+        });
+
+        if (santriImportPreview.length > 500) santriImportErrors.push("Maksimal 500 santri per file.");
+        previewBody.innerHTML = santriImportPreview.slice(0, 25).map(student => `
+          <tr>
+            <td class="px-3 py-2 font-mono">${esc(student.nis)}</td>
+            <td class="px-3 py-2">${esc(student.name)}</td>
+            <td class="px-3 py-2">${esc(student.gender)}</td>
+            <td class="px-3 py-2">${esc(student.kelas || "—")}</td>
+            <td class="px-3 py-2 tabular-nums">${fmtRp(student.spp)}</td>
+            <td class="px-3 py-2">${esc(student.status)}</td>
+          </tr>`).join("");
+        const hasErrors = santriImportErrors.length > 0;
+        status.textContent = `${santriImportPreview.length} baris siap diperiksa${santriImportPreview.length > 25 ? " (menampilkan 25 pertama)" : ""}. Saldo tabungan pada file sengaja diabaikan; import hanya data identitas baru.`;
+        errorsBox.classList.toggle("hidden", !hasErrors);
+        errorsBox.textContent = hasErrors ? santriImportErrors.join(" ") : "";
+        confirmButton.disabled = hasErrors || santriImportPreview.length === 0;
+        document.getElementById("csvImportModal").classList.replace("hidden", "flex");
+      }).catch(error => {
+        showToast(error && error.message ? error.message : "CSV tidak dapat dibaca.", "error");
+      });
+    }
+
+    async function importSantriCsv() {
+      if (state.role !== "bendahara") return showToast("Import data santri hanya tersedia untuk Bendahara.", "error");
+      if (santriImportErrors.length || !santriImportPreview.length) return;
+      const button = document.getElementById("btnConfirmCsvImport");
+      button.disabled = true;
+      button.textContent = "Mengimpor...";
+      let committed = false;
+      const importedCount = santriImportPreview.length;
+      try {
+        if (state.scriptUrl) {
+          await postToSheets({ action: "import_students", students: santriImportPreview });
+          committed = true;
+          try {
+            await syncFromSheets();
+          } catch (syncError) {
+            closeCsvImportModal();
+            showToast(`Import tersimpan, tetapi sinkronisasi gagal: ${syncError.message || "coba refresh data."}`, "error");
+            return;
+          }
+        } else {
+          state.students = state.students.concat(santriImportPreview);
+          localStorage.setItem("thayyiba_students", JSON.stringify(state.students));
+          renderSantriTable();
+          committed = true;
+        }
+        closeCsvImportModal();
+        showToast(`${importedCount} data santri berhasil diimpor.`);
+      } catch (error) {
+        const detail = error && error.message ? error.message : "kesalahan tidak diketahui.";
+        showToast(committed ? `Import tersimpan, tetapi terjadi kesalahan lanjutan: ${detail}` : `Import CSV ditolak. Tidak ada perubahan yang disimpan: ${detail}`, "error");
+      } finally {
+        button.disabled = santriImportErrors.length > 0 || !santriImportPreview.length;
+        button.textContent = "Import data";
+      }
+    }
+
+    function closeCsvImportModal() {
+      document.getElementById("csvImportModal").classList.replace("flex", "hidden");
+      santriImportPreview = [];
+      santriImportErrors = [];
+    }
+
+    let santriPrintCleanup = null;
+
+    function printSantriDirectory(preset = "internal") {
+      if (state.role !== "bendahara") return showToast("Cetak direktori lengkap hanya tersedia untuk Bendahara.", "error");
+      const target = document.getElementById("santriDirectorySection");
+      if (!target) return showToast("Bagian direktori santri tidak ditemukan.", "error");
+      if (santriPrintCleanup) santriPrintCleanup();
+
+      const year = document.getElementById("filterYear");
+      const month = document.getElementById("santriMonthFilter");
+      const period = `${year.selectedOptions[0].textContent} · ${month.selectedOptions[0].textContent}`;
+      const parent = target.parentNode;
+      const nextSibling = target.nextSibling;
+      const heading = document.createElement("div");
+      heading.className = "print-report-heading";
+      const organization = document.createElement("h1");
+      organization.textContent = "Yayasan Pesantren Thayyiba Fathurrahman";
+      const reportName = document.createElement("p");
+      reportName.textContent = preset === "pimpinan" ? "Ringkasan Data Santri (Kontak Wali Disamarkan)" : "Direktori Data Santri";
+      const reportPeriod = document.createElement("p");
+      reportPeriod.textContent = `Periode SPP: ${period} · Dicetak: ${new Date().toLocaleDateString("id-ID")}`;
+      const logo = document.createElement("img");
+      logo.src = "assets/logo-header-thayyiba-v1.jpg";
+      logo.alt = "Logo Thayyiba International Islamic Boarding School";
+      heading.append(logo, organization, reportName, reportPeriod);
+      const signatures = document.createElement("div");
+      signatures.className = "print-report-signatures";
+      signatures.innerHTML = `<div><div>Disiapkan oleh,</div><div class="print-report-signature-line"></div><div>Bendahara</div></div><div><div>Mengetahui,</div><div class="print-report-signature-line"></div><div>Pimpinan</div></div>`;
+      target.insertBefore(heading, target.firstChild);
+      target.appendChild(signatures);
+      target.classList.add("print-report-target");
+      document.body.classList.add("print-report-mode");
+      document.body.classList.toggle("santri-print-leadership", preset === "pimpinan");
+      document.body.appendChild(target);
+
+      let cleanupTimer;
+      const cleanup = () => {
+        if (cleanupTimer) clearTimeout(cleanupTimer);
+        window.removeEventListener("afterprint", cleanup);
+        heading.remove();
+        signatures.remove();
+        target.classList.remove("print-report-target");
+        document.body.classList.remove("print-report-mode");
+        document.body.classList.remove("santri-print-leadership");
+        if (parent) parent.insertBefore(target, nextSibling);
+        if (santriPrintCleanup === cleanup) santriPrintCleanup = null;
+      };
+      santriPrintCleanup = cleanup;
+      window.addEventListener("afterprint", cleanup);
+      cleanupTimer = setTimeout(cleanup, 120000);
+      try {
+        window.print();
+      } catch (err) {
+        cleanup();
+        showToast("Gagal membuka dialog cetak.", "error");
+      }
+    }
+
+    function downloadSantriOfficeFile(format) {
+      if (state.role !== "bendahara") return showToast("Ekspor data pribadi hanya tersedia untuk Bendahara.", "error");
+      const source = document.getElementById("santriDirectorySection");
+      if (!source) return showToast("Bagian direktori santri tidak ditemukan.", "error");
+      const clone = source.cloneNode(true);
+      clone.querySelectorAll(".no-print, .hidden, button, input, select").forEach(el => el.remove());
+      const selectedYear = document.getElementById("filterYear").selectedOptions[0].textContent.trim();
+      const selectedMonth = document.getElementById("santriMonthFilter").selectedOptions[0].textContent.trim();
+      const period = `${selectedYear} · ${selectedMonth}`;
+      const title = `direktori-santri-${document.getElementById("filterYear").value}-${document.getElementById("santriMonthFilter").value}`.replace(/[^a-z0-9_-]/gi, "-");
+      const extension = format === "excel" ? "xls" : "doc";
+      const mime = format === "excel" ? "application/vnd.ms-excel" : "application/msword";
+      const html = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>Direktori Data Santri</title><style>
+        @page{size:A4 landscape;margin:12mm}
+        *{box-sizing:border-box}
+        body{font-family:Arial,sans-serif;color:#202923;padding:0;font-size:10pt}
+        .report-heading{text-align:center;border-bottom:2px solid #76131b;padding:0 0 10px;margin-bottom:16px}
+        .report-heading h1{font-size:16pt;margin:0;color:#76131b}
+        .report-heading p{font-size:9pt;margin:4px 0 0;color:#4b5563}
+        table{border-collapse:collapse;width:100%;margin:10px 0;table-layout:auto;font-size:9pt}
+        thead{display:table-header-group}
+        th,td{border:1px solid #cbd5d1;padding:5px 6px;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+        th{background:#edf3ef;font-weight:bold}
+        tr{page-break-inside:avoid}
+        .text-right{text-align:right}.text-center{text-align:center}
+        .font-semibold{font-weight:600}.font-bold{font-weight:700}
+        .whitespace-nowrap{white-space:nowrap}
+        .overflow-hidden,.overflow-x-auto{overflow:visible}
+        @media print{body{padding:0}}
+      </style></head><body><header class="report-heading"><h1>Yayasan Pesantren Thayyiba Fathurrahman</h1><p>Direktori Data Santri</p><p>Periode SPP: ${esc(period)} · Dicetak: ${esc(new Date().toLocaleDateString("id-ID"))}</p></header><main>${clone.innerHTML}</main></body></html>`;
+      const url = URL.createObjectURL(new Blob(["\ufeff", html], { type: `${mime};charset=utf-8` }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${title}.${extension}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`File ${format === "excel" ? "Excel" : "Word"} berhasil diunduh`);
+    }
+
+    function init() {
+      const sessionRole = ThayyibaAuth.role() ||
+        sessionStorage.getItem("thayyiba_auth_role") ||
+        sessionStorage.getItem("thayyiba_santri_auth_role");
+      if (sessionRole === "bendahara" || sessionRole === "kyai") {
+        if (!state.scriptUrl || (ThayyibaAuth.isOnlineSession() && ThayyibaAuth.role() === sessionRole)) {
+          enterApp(sessionRole);
+        } else {
+          sessionStorage.removeItem("thayyiba_santri_auth_role");
+          ThayyibaAuth.clear();
+          selectGateRole(gateRole);
+        }
+      } else {
+        selectGateRole(gateRole);
+      }
+    }
+
+    window.addEventListener("storage", event => {
+      const stateKeys = {
+        thayyiba_students: "students",
+        thayyiba_tx: "transactions",
+        thayyiba_savings: "savings"
+      };
+      const property = stateKeys[event.key];
+      if (!property) return;
+      try {
+        state[property] = event.newValue ? JSON.parse(event.newValue) : [];
+      } catch (err) {
+        console.error(`Data lokal ${event.key} tidak valid.`, err);
+        showToast("Data dari tab lain tidak dapat dibaca.", "error");
+        return;
+      }
+      if (!document.getElementById("appShell").classList.contains("hidden")) renderSantriTable();
+    });
+
+    init();
+  </script>
+</body>
+</html>

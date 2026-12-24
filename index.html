@@ -1,0 +1,3206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/logo-icon.png" />
+  <title>Keuangan, SPP &amp; Tabungan — Yayasan Pesantren Thayyiba Fathurrahman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="auth.js"></script>
+  <script src="navigation.js" defer></script>
+  <script src="rupiah.js" defer></script>
+  <script src="spp.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#FFF5F4',
+              100: '#F9E4E3',
+              200: '#EFC3C4',
+              600: '#AA202B',
+              700: '#8D1721',
+              800: '#76131B',
+              900: '#5A1017',
+            },
+            brass: {
+              50: '#FFF8E8',
+              100: '#FCEBC2',
+              500: '#E5A323',
+              600: '#B8790B',
+            },
+            canvas: '#F6F6F3',
+          },
+          boxShadow: {
+            soft: '0 1px 2px rgba(14, 46, 35, 0.04), 0 4px 16px rgba(14, 46, 35, 0.03)',
+            card: '0 1px 3px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F6F3;
+      color: #1A211E;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #E2E4DF;
+      border-radius: 0.625rem;
+      padding: 0.575rem 0.85rem;
+      font-size: 0.875rem;
+      color: #1A211E;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease, transform 150ms ease;
+      outline: none;
+    }
+    .field::placeholder {
+      color: #9CA39F;
+    }
+    .field:hover {
+      border-color: #CFD3CC;
+    }
+    .field:focus {
+      border-color: #AA202B;
+      box-shadow: 0 0 0 3px rgba(170, 32, 43, 0.12);
+      transform: translateY(-1px);
+    }
+    @keyframes entryPanelReveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes saveSuccessPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      45% { transform: scale(1.025); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.16); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .entry-subpanel:not(.hidden) { animation: entryPanelReveal 220ms ease-out both; }
+    .save-success { animation: saveSuccessPulse 620ms ease-out; }
+    #staffForm:focus-within { box-shadow: 0 0 0 3px rgba(170, 32, 43, 0.08); }
+
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #D6D9D3;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #B8BDB5;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-card {
+      animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .print-report-heading { display: none; }
+    .print-report-heading img { display: block; width: 65mm; height: auto; margin: 0 auto 8px; }
+    .print-report-signatures { display: none; }
+    #receiptPrintArea { display: none; }
+    .receipt-paper {
+      color: #17211c;
+      font: 8.5pt/1.35 Arial, sans-serif;
+    }
+    .receipt-header { position: relative; text-align: center; padding: 0 0 7px; border-bottom: 2px solid #76131b; }
+    .receipt-header img { display: block; width: 55mm; height: auto; margin: 0 auto 3px; object-fit: contain; }
+    .receipt-title { margin: 5px 0 2px; color: #76131b; font-size: 10.5pt; font-weight: 700; letter-spacing: .04em; }
+    .receipt-number { color: #59645d; font-size: 7pt; overflow-wrap: anywhere; }
+    .receipt-amount { margin: 6px 0; padding: 6px 8px; border: 1px solid #89938e; border-radius: 0; }
+    .receipt-amount strong { display: block; margin-top: 2px; color: #76131b; font-size: 12pt; }
+    .receipt-words { display: block; margin-top: 2px; font-size: 7pt; font-style: italic; }
+    .receipt-details { width: 100%; border-collapse: collapse; }
+    .receipt-details td { padding: 2px; vertical-align: top; }
+    .receipt-details td:first-child { width: 34%; color: #374151; }
+    .receipt-purpose, .receipt-copy-note { margin: 5px 0; font-size: 7.5pt; }
+    .receipt-copy-note { color: #59645d; text-align: center; }
+    .receipt-sheet { display: none; }
+    .receipt-copy-mark { display: none; position: absolute; top: 0; right: 0; color: #59645d; font-size: 7pt; font-weight: 700; letter-spacing: .08em; }
+    .receipt-signatures { display: flex; justify-content: space-between; gap: 8mm; margin-top: 5mm; text-align: center; font-size: 7.5pt; }
+    .receipt-signature { flex: 1; min-width: 0; }
+    .receipt-signature-line { margin-top: 8mm; border-bottom: 1px solid #65716a; }
+    @page receipt-page { size: 9.5in 5.5in; margin: 0.35in 0.4in; }
+    @page receipt-a4-page { size: A4 landscape; margin: 5mm; }
+    .tx-edit-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(28, 35, 31, 0.38);
+      backdrop-filter: blur(2px);
+    }
+    .tx-edit-panel {
+      position: fixed !important;
+      z-index: 60 !important;
+      top: 50%;
+      left: 50%;
+      width: min(56rem, calc(100vw - 2rem));
+      max-height: calc(100vh - 2rem);
+      max-height: calc(100dvh - 2rem);
+      margin: 0 !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      transform: translate(-50%, -50%);
+      border-radius: 1rem;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+    }
+    .login-gate { position: relative; isolation: isolate; overflow: hidden; }
+    .login-gate::before {
+      content: ""; position: absolute; z-index: 0; inset: -24px;
+      background: linear-gradient(125deg, rgba(255,250,242,.78), rgba(243,235,220,.68)), url("assets/logo-backdrop-thayyiba-v1.jpg") center / cover no-repeat;
+      filter: blur(11px); opacity: .92; transform: scale(1.04);
+      animation: loginBackdrop 18s ease-in-out infinite alternate;
+    }
+    .login-card { position: relative; z-index: 1; animation: modalIn 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+    #authGate.login-gate { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
+    @keyframes loginBackdrop { from { transform: scale(1.04) translate3d(-5px,0,0); } to { transform: scale(1.09) translate3d(5px,-4px,0); } }
+    button:not(:disabled), a { transition-property: color, background-color, border-color, box-shadow, transform; transition-duration: 160ms; }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0) scale(.98); }
+    button:focus-visible, a:focus-visible { outline: 3px solid rgba(181,142,67,.45); outline-offset: 2px; }
+    #appShell:not(.hidden) { animation: appEnter 260ms ease-out both; }
+    @keyframes appEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+    @media (max-width: 640px) {
+      #authGate.login-gate {
+        align-items: flex-start;
+        justify-content: center;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      }
+      #authGate .login-card { margin: auto 0; }
+      #authGate .login-card > div { padding: 1.25rem; border-radius: 1.5rem; }
+      #authGate .login-card > div > div:first-child { gap: .75rem; }
+      #authGate .login-card img { width: min(100%, 13rem); }
+      #gatePassword { font-size: 16px; }
+      .finance-main { padding: 1rem .75rem; }
+      .dashboard-kpis { gap: .65rem; }
+      .dashboard-kpis > * { padding: .875rem; border-radius: 1rem; }
+      .dashboard-kpis > * > :first-child { margin-bottom: .5rem; }
+      .dashboard-kpis > * > :nth-child(2) { font-size: clamp(1rem, 4.2vw, 1.25rem); }
+      .dashboard-kpis > * > :last-child { font-size: .68rem; line-height: 1.25; }
+      .dashboard-kpis > a { grid-column: span 2 / span 2; }
+      .mobile-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .mobile-actions > * { min-width: 0; justify-content: center; text-align: center; }
+      #txForm { padding: 1rem; }
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body.receipt-print-mode { page: receipt-page; background: #FFFFFF !important; color: #17211c !important; }
+      body.receipt-a4-print-mode { page: receipt-a4-page; }
+      body.receipt-print-mode > *:not(#receiptPrintArea) { display: none !important; }
+      body.receipt-print-mode #receiptPrintArea { display: block !important; page: receipt-page; }
+      body.receipt-print-mode .receipt-paper { box-sizing: border-box; width: 100%; max-width: none; margin: 0; padding: 0; }
+      body.receipt-a4-print-mode #receiptPrintArea { page: receipt-a4-page; }
+      body.receipt-a4-print-mode .receipt-sheet {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 1mm minmax(0, 1fr);
+        width: 100%;
+        height: 200mm;
+        overflow: hidden;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      body.receipt-a4-print-mode .receipt-paper { box-sizing: border-box; width: 100%; height: 200mm; padding: 6mm 7mm; overflow: hidden; }
+      body.receipt-a4-print-mode .receipt-copy-mark { display: block; }
+      body.receipt-a4-print-mode .receipt-cutline { height: 100%; border-left: 1px dashed #7b8580; }
+      body.print-report-mode { background: #FFFFFF !important; color: #111827 !important; }
+      body.print-report-mode > *:not(.print-report-target) { display: none !important; }
+      .print-report-target {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+      .print-report-mode .no-print { display: none !important; }
+      .print-report-mode .hidden:not(.print-only) { display: none !important; }
+      .print-report-mode .print-only { display: none !important; }
+      .print-report-mode .overflow-x-auto,
+      .print-report-mode .table-scroll { overflow: visible !important; }
+      .print-report-heading {
+        display: block !important;
+        text-align: center;
+        margin: 0 0 16px;
+        padding: 0 0 10px;
+        border-bottom: 2px solid #76131b;
+      }
+      .print-report-heading h1 { margin: 0; font-size: 15pt; font-weight: 700; }
+      .print-report-heading p { margin: 4px 0 0; font-size: 9pt; }
+      .print-report-signatures { display: grid !important; grid-template-columns: 1fr 1fr; gap: 30mm; margin: 18mm 12mm 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+      .print-report-signature-line { height: 22mm; border-bottom: 1px solid #6b7280; }
+      .print-report-mode table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+        font-size: 8pt !important;
+      }
+      .print-report-mode thead { display: table-header-group; }
+      .print-report-mode tfoot { display: table-footer-group; }
+      .print-report-mode th,
+      .print-report-mode td {
+        padding: 5px 6px !important;
+        border: 1px solid #cbd5d1 !important;
+        color: #111827 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+      }
+      .print-report-mode th { background: #edf3ef !important; font-weight: 700 !important; }
+      .print-report-mode tr { break-inside: avoid; page-break-inside: avoid; }
+      .print-report-mode .tabular-nums { font-variant-numeric: tabular-nums; }
+      .print-report-mode h2,
+      .print-report-mode h3 { break-after: avoid; page-break-after: avoid; }
+      .print-report-mode .shadow-soft,
+      .print-report-mode .shadow-card { box-shadow: none !important; }
+      .print-report-mode #view-spp table { font-size: 6.5pt !important; }
+      .print-report-mode #view-spp th,
+      .print-report-mode #view-spp td { padding: 3px 4px !important; }
+      .print-report-mode #view-neraca #neracaContainer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8mm; max-width: none; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- AUTH GATE (LOCK SCREEN) -->
+  <div id="authGate" class="login-gate min-h-screen flex items-center justify-center p-4 sm:p-6 no-print">
+    <div class="login-card w-full max-w-md">
+      <div class="bg-white/90 backdrop-blur-xl rounded-3xl border border-white/70 shadow-xl p-7 sm:p-8 space-y-6">
+        <div class="text-left space-y-3">
+          <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="block h-auto w-56 max-w-full rounded-xl" />
+          <div>
+            <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">Pembukuan, SPP &amp; Tabungan</div>
+            <h1 class="text-lg font-semibold tracking-tight text-brand-900 mt-1">Yayasan Pesantren Thayyiba Fathurrahman</h1>
+            <p class="text-xs text-stone-500 mt-1.5">Pilih mode dan masukkan password untuk melanjutkan.</p>
+          </div>
+        </div>
+
+        <div class="bg-stone-100 p-1 rounded-xl grid grid-cols-2 gap-1 text-xs font-medium border border-stone-200/70">
+          <button type="button" id="gateRoleBendahara" onclick="selectGateRole('bendahara')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Bendahara</span>
+          </button>
+          <button type="button" id="gateRoleKyai" onclick="selectGateRole('kyai')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Pantau Kyai</span>
+          </button>
+        </div>
+
+        <form id="authForm" onsubmit="handleGateLogin(event)" class="space-y-4">
+          <div>
+            <label for="gatePassword" id="gatePwLabel" class="block text-xs font-medium text-stone-600 mb-1.5">Password Mode Bendahara</label>
+            <div class="relative">
+              <input type="password" id="gatePassword" required autocomplete="current-password" placeholder="Masukkan password..." class="field pr-10" />
+              <button type="button" onclick="togglePwVisibility('gatePassword', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 transition" aria-label="Tampilkan password">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p id="authError" class="hidden text-xs text-rose-600 mt-1.5"></p>
+          </div>
+
+          <button type="submit" id="btnGateLogin" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-800 hover:bg-brand-700 active:bg-brand-900 shadow-sm transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="gateSubmitText">Masuk sebagai Bendahara</span>
+          </button>
+        </form>
+        <button type="button" onclick="openConfigModal()" class="w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-medium text-stone-600 hover:bg-stone-50 hover:text-brand-900">
+          Status koneksi Google Sheets
+        </button>
+      </div>
+      <p class="text-center text-[11px] text-stone-400 mt-4">Koneksi dikelola di server. Sesi aktif maksimal 6 jam.</p>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="hidden">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-auto min-h-[68px] py-3 flex flex-wrap items-center justify-between gap-4">
+
+      <!-- Brand -->
+      <div class="flex items-center gap-3.5">
+        <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="h-11 w-40 shrink-0 object-contain" />
+        <div class="leading-tight">
+          <div class="text-[11px] font-medium uppercase tracking-[0.12em] text-stone-500">Pembukuan, SPP &amp; Tabungan</div>
+          <h1 class="text-[15px] sm:text-base font-semibold tracking-tight text-brand-900">Yayasan Pesantren Thayyiba Fathurrahman</h1>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="syncBadge" class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>Mode Lokal</span>
+        </span>
+
+        <div class="bg-stone-100 p-1 rounded-xl flex items-center text-xs font-medium border border-stone-200/70">
+          <button id="btnRoleBendahara" onclick="requestRoleSwitch('bendahara')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Bendahara</span>
+          </button>
+          <button id="btnRoleKyai" onclick="requestRoleSwitch('kyai')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Pantau Kyai</span>
+          </button>
+        </div>
+
+        <div class="h-5 w-px bg-stone-200 hidden sm:block"></div>
+
+        <button onclick="openConfigModal()" title="Koneksi Google Sheets" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-700 bg-white border border-stone-200/90 hover:bg-stone-50 hover:border-stone-300 transition">
+          <svg class="w-3.5 h-3.5 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span>Sheets</span>
+        </button>
+
+        <button id="btnChangePw" onclick="openChangePwModal()" title="Ganti Password" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-700 bg-white border border-stone-200/90 hover:bg-stone-50 hover:border-stone-300 transition" aria-label="Ganti Password">
+          <svg class="w-4 h-4 text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        </button>
+
+        <button onclick="syncFromSheets()" title="Refresh Data" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-700 bg-white border border-stone-200/90 hover:bg-stone-50 hover:border-stone-300 transition" aria-label="Refresh Data">
+          <svg id="refreshIcon" class="w-4 h-4 text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+
+        <button onclick="logout()" title="Kunci / Keluar" class="inline-flex items-center justify-center p-2 rounded-xl text-stone-500 bg-white border border-stone-200/90 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition" aria-label="Kunci / Keluar">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="finance-main max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- KYAI BANNER -->
+    <div id="kyaiNotice" class="hidden no-print flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-brass-50 border border-brass-500/20 text-sm text-stone-700">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-brass-500 shrink-0"></span>
+        <span><strong>Mode Pantau Kyai</strong> — tampilan baca saja untuk memantau kas, laba rugi, neraca, rekap SPP, dan tabungan santri.</span>
+      </div>
+      <button onclick="printCurrentReport()" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-900 bg-white border border-stone-200/90 hover:bg-stone-50 px-3 py-1.5 rounded-lg shrink-0 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+        PDF / Cetak
+      </button>
+    </div>
+
+    <!-- KPI SUMMARY CARDS (5 CARDS) -->
+    <section class="dashboard-kpis grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium uppercase tracking-[0.06em] text-stone-500">Total Kas Masuk</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10"/><path d="M17 7v10H7"/></svg>
+          </span>
+        </div>
+        <div id="kpiIn" class="text-xl xl:text-2xl font-bold tracking-tight text-brand-900 tabular-nums">Rp 0</div>
+        <div id="kpiInSub" class="text-xs text-stone-400 mt-1.5">Penerimaan tercatat</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium uppercase tracking-[0.06em] text-stone-500">Total Kas Keluar</span>
+          <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </span>
+        </div>
+        <div id="kpiOut" class="text-xl xl:text-2xl font-bold tracking-tight text-stone-900 tabular-nums">Rp 0</div>
+        <div id="kpiOutSub" class="text-xs text-stone-400 mt-1.5">Pengeluaran tercatat</div>
+      </div>
+
+      <div class="bg-brand-800 rounded-2xl border border-brand-900 p-5 shadow-soft text-white">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium uppercase tracking-[0.06em] text-emerald-100/80">Saldo Kas Akhir</span>
+          <span class="w-8 h-8 rounded-xl bg-white/10 text-brass-100 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          </span>
+        </div>
+        <div id="kpiBalance" class="text-xl xl:text-2xl font-bold tracking-tight text-white tabular-nums">Rp 0</div>
+        <div class="text-xs text-emerald-100/65 mt-1.5">Posisi kas operasional</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium uppercase tracking-[0.06em] text-stone-500">Tunggakan SPP</span>
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div id="kpiArrears" class="text-xl xl:text-2xl font-bold tracking-tight text-amber-700 tabular-nums">Rp 0</div>
+        <div id="kpiArrearsSub" class="text-xs text-stone-400 mt-1.5">Estimasi tahun berjalan</div>
+      </div>
+
+      <a href="tabungan.html" class="bg-white rounded-2xl border border-stone-200/80 hover:border-brand-300 p-5 shadow-soft text-left cursor-pointer transition">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium uppercase tracking-[0.06em] text-stone-500">Tabungan Santri</span>
+          <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+          </span>
+        </div>
+        <div id="kpiSavings" class="text-xl xl:text-2xl font-bold tracking-tight text-sky-800 tabular-nums">Rp 0</div>
+        <div id="kpiSavingsSub" class="text-xs text-stone-400 mt-1.5">Total saldo titipan santri</div>
+      </a>
+    </section>
+
+    <!-- KYAI OVERVIEW -->
+    <section id="kyaiOverview" class="hidden bg-white rounded-2xl border border-stone-200/80 shadow-soft overflow-hidden">
+      <div class="px-5 sm:px-6 py-5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-brand-900">Ringkasan Keuangan</h2>
+          <p id="kyaiOverviewPeriod" class="text-xs text-stone-500 mt-1">Pantauan tahunan</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <select id="kyaiYearFilter" onchange="applyKyaiFilters()" aria-label="Tahun laporan" class="bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700"><option value="2026">2026</option><option value="2025">2025</option><option value="ALL">Semua Tahun</option></select>
+          <select id="kyaiMonthFilter" onchange="applyKyaiFilters()" aria-label="Bulan laporan" class="bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700"><option value="ALL">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+          <select id="kyaiUnitFilter" onchange="applyKyaiFilters()" aria-label="Unit laporan" class="bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700"><option value="ALL">Semua Unit</option><option>Sekretariat</option><option>Pendidikan / Madrasah</option><option>Asrama &amp; Dapur</option><option>Koperasi Pesantren</option><option>Pembangunan</option></select>
+          <button type="button" onclick="downloadOfficeFile('excel','kyaiOverview','ringkasan-kyai')" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">Excel</button>
+          <button type="button" onclick="downloadOfficeFile('word','kyaiOverview','ringkasan-kyai')" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">Word</button>
+          <button type="button" onclick="printCurrentReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          PDF / Cetak
+          </button>
+        </div>
+      </div>
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-4"><div class="text-[11px] uppercase tracking-wide font-semibold text-emerald-800">SPP diterima</div><div id="kyaiSppReceived" class="mt-1.5 text-lg font-bold text-emerald-900 tabular-nums">Rp 0</div></div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-100 p-4"><div class="text-[11px] uppercase tracking-wide font-semibold text-amber-800">Perkiraan tunggakan SPP</div><div id="kyaiSppArrears" class="mt-1.5 text-lg font-bold text-amber-900 tabular-nums">Rp 0</div></div>
+          <div id="kyaiNetCard" class="rounded-xl bg-stone-50 border border-stone-200 p-4"><div class="text-[11px] uppercase tracking-wide font-semibold text-stone-600">Selisih kas masuk - keluar</div><div id="kyaiNetFlow" class="mt-1.5 text-lg font-bold text-stone-900 tabular-nums">Rp 0</div></div>
+        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.7fr)_minmax(240px,0.8fr)] gap-5">
+          <div class="rounded-xl border border-stone-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h3 class="text-sm font-semibold text-stone-800">Arus kas per bulan</h3><p class="text-xs text-stone-400 mt-0.5">Bandingkan pemasukan dan pengeluaran</p></div>
+              <div class="flex items-center gap-3 text-[11px] text-stone-500"><span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-emerald-600"></i>Masuk</span><span class="inline-flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-rose-400"></i>Keluar</span></div>
+            </div>
+            <div id="kyaiCashChart" class="mt-5 grid grid-cols-6 sm:grid-cols-12 gap-2 items-end" aria-label="Grafik arus kas per bulan"></div>
+          </div>
+          <div class="rounded-xl bg-brand-50/60 border border-brand-100 p-4 sm:p-5">
+            <h3 class="text-sm font-semibold text-brand-900">Pilih yang ingin dipantau</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-3">Buka laporan ringkas sesuai kebutuhan.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openKyaiReport('kas')" class="rounded-lg bg-white border border-stone-200 px-3 py-2.5 text-left text-xs font-medium text-stone-700 hover:border-brand-300 hover:text-brand-900 transition">Arus kas <span class="block text-[10px] text-stone-400 mt-0.5">Transaksi masuk &amp; keluar</span></button>
+              <button onclick="openKyaiReport('lr')" class="rounded-lg bg-white border border-stone-200 px-3 py-2.5 text-left text-xs font-medium text-stone-700 hover:border-brand-300 hover:text-brand-900 transition">Laba rugi <span class="block text-[10px] text-stone-400 mt-0.5">Pendapatan &amp; biaya</span></button>
+              <button onclick="openKyaiReport('neraca')" class="rounded-lg bg-white border border-stone-200 px-3 py-2.5 text-left text-xs font-medium text-stone-700 hover:border-brand-300 hover:text-brand-900 transition">Neraca <span class="block text-[10px] text-stone-400 mt-0.5">Aset &amp; kewajiban</span></button>
+              <button onclick="openKyaiReport('spp')" class="rounded-lg bg-white border border-stone-200 px-3 py-2.5 text-left text-xs font-medium text-stone-700 hover:border-brand-300 hover:text-brand-900 transition">Rekap SPP <span class="block text-[10px] text-stone-400 mt-0.5">Pembayaran santri</span></button>
+              <a href="tabungan.html?mode=kyai" class="rounded-lg bg-white border border-stone-200 px-3 py-2.5 text-left text-xs font-medium text-stone-700 hover:border-brand-300 hover:text-brand-900 transition">Tabungan <span class="block text-[10px] text-stone-400 mt-0.5">Buka halaman terpisah</span></a>
+              <a href="santri.html" class="rounded-lg bg-white border border-stone-200 px-3 py-2.5 text-left text-xs font-medium text-stone-700 hover:border-brand-300 hover:text-brand-900 transition">Data santri <span class="block text-[10px] text-stone-400 mt-0.5">Direktori &amp; SPP</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSACTION ENTRY PANEL (BENDAHARA ONLY) -->
+    <section id="bendaharaPanel" class="bg-white rounded-2xl border border-stone-200/80 shadow-soft no-print overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-brand-900">Catat Transaksi Kas &amp; SPP</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Untuk setor atau tarik uang saku, buka halaman <a href="tabungan.html" class="font-semibold text-brand-800 underline">Tabungan Santri</a>.</p>
+        </div>
+        <div class="mobile-actions flex flex-wrap items-center gap-2">
+          <button id="btnCancelEdit" type="button" onclick="cancelTransactionEdit()" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 border border-stone-200 px-3.5 py-2 rounded-xl transition">Batal Edit</button>
+          <button type="button" onclick="startKafalahPayment()" class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-3.5 py-2 rounded-xl transition">Catat Kafalah</button>
+          <a href="ustadz.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-800 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 px-3.5 py-2 rounded-xl transition">Data Ustadz / Guru</a>
+          <a href="tabungan.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 px-3.5 py-2 rounded-xl transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/></svg>
+            <span>Kelola Tabungan</span>
+          </a>
+          <a href="santri.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-800 bg-brand-50 hover:bg-brand-100 border border-brand-200/70 px-3.5 py-2 rounded-xl transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Kelola Data Santri</span>
+            <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <form id="txForm" onsubmit="handleAddTransaction(event)" class="p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="txDate" class="block text-xs font-medium text-stone-600 mb-1.5">Tanggal</label>
+            <input type="date" id="txDate" required class="field tabular-nums" />
+          </div>
+
+          <div>
+            <label for="txUnit" class="block text-xs font-medium text-stone-600 mb-1.5">Unit / Kegiatan</label>
+            <select id="txUnit" class="field">
+              <option>Sekretariat</option>
+              <option>Pendidikan / Madrasah</option>
+              <option>Asrama &amp; Dapur</option>
+              <option>Koperasi Pesantren</option>
+              <option>Pembangunan</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="txType" class="block text-xs font-medium text-stone-600 mb-1.5">Tipe Kas</label>
+            <select id="txType" onchange="updateAccountOptions()" class="field font-medium">
+              <option value="IN">Pemasukan (Kas Masuk)</option>
+              <option value="OUT">Pengeluaran (Kas Keluar)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="txAccount" class="block text-xs font-medium text-stone-600 mb-1.5">Pos Akun</label>
+            <select id="txAccount" onchange="toggleSppFields()" class="field"></select>
+          </div>
+        </div>
+
+        <!-- Conditional SPP Panel -->
+        <div id="sppPanel" class="entry-subpanel bg-brand-50/70 border border-brand-200/70 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="txSantri" class="block text-xs font-medium text-brand-900 mb-1.5">Pilih Santri</label>
+            <select id="txSantri" onchange="onSelectSantri()" class="field font-medium border-brand-200"></select>
+          </div>
+          <div>
+            <label for="txSppMonth" class="block text-xs font-medium text-brand-900 mb-1.5">Bulan Tagihan SPP</label>
+            <select id="txSppMonth" onchange="onSelectSantri()" class="field border-brand-200">
+              <option>Januari</option><option>Februari</option><option>Maret</option>
+              <option>April</option><option>Mei</option><option>Juni</option>
+              <option>Juli</option><option>Agustus</option><option>September</option>
+              <option>Oktober</option><option>November</option><option>Desember</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="kafalahPanel" class="entry-subpanel hidden bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="txStaff" class="block text-xs font-medium text-amber-900 mb-1.5">Pilih Ustadz / Guru / Staf</label>
+            <select id="txStaff" onchange="onSelectStaff()" class="field border-amber-200">
+              <option value="">— Pilih staf —</option>
+            </select>
+            <p id="staffPickerHint" class="text-[11px] text-stone-500 mt-1.5">Tambah daftar staf melalui tombol Data Ustadz / Guru.</p>
+          </div>
+          <div>
+            <label for="txStaffMonth" class="block text-xs font-medium text-amber-900 mb-1.5">Bulan Kafalah</label>
+            <select id="txStaffMonth" onchange="onSelectStaffMonth()" class="field border-amber-200">
+              <option>Januari</option><option>Februari</option><option>Maret</option>
+              <option>April</option><option>Mei</option><option>Juni</option>
+              <option>Juli</option><option>Agustus</option><option>September</option>
+              <option>Oktober</option><option>November</option><option>Desember</option>
+            </select>
+          </div>
+          <div>
+            <label for="txStaffPosition" class="block text-xs font-medium text-amber-900 mb-1.5">Jabatan</label>
+            <input id="txStaffPosition" type="text" readonly placeholder="Terisi dari data staf" class="field border-amber-200 bg-stone-50" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-5">
+            <label for="txDesc" class="block text-xs font-medium text-stone-600 mb-1.5">Keterangan</label>
+            <input type="text" id="txDesc" required placeholder="Contoh: SPP Januari — Ahmad Fauzi" class="field" />
+          </div>
+
+          <div class="lg:col-span-3">
+            <label for="txMethod" class="block text-xs font-medium text-stone-600 mb-1.5">Metode Bayar</label>
+            <select id="txMethod" class="field">
+              <option>Tunai</option>
+              <option>Transfer Bank</option>
+              <option>QRIS</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-4">
+            <label for="txAmount" class="block text-xs font-medium text-stone-600 mb-1.5">Jumlah (Rp)</label>
+            <input type="text" id="txAmount" data-rupiah required inputmode="numeric" placeholder="350000" class="field font-semibold tabular-nums text-brand-900" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p class="text-xs text-stone-400">
+            Tip: Pilih mode <span class="font-medium text-stone-600">Pantau Kyai</span> di atas untuk tampilan laporan ringkas.
+          </p>
+          <div class="flex items-center gap-2.5">
+            <button type="button" id="btnSaveTxDraft" onclick="saveTransactionDraft()" class="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">Simpan Draft</button>
+            <button type="button" id="btnRestoreTxDraft" onclick="restoreTransactionDraft()" class="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-xs font-medium text-brand-800 hover:bg-brand-100 transition disabled:cursor-not-allowed disabled:opacity-40">Pulihkan Draft</button>
+            <button type="submit" id="btnSubmit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-800 hover:bg-brand-700 active:bg-brand-900 shadow-sm transition disabled:opacity-60">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              Simpan Transaksi
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- REPORTS & LEDGER CARD -->
+    <section id="reportSection" class="bg-white rounded-2xl border border-stone-200/80 shadow-soft print-area overflow-hidden">
+
+      <!-- Tabs + Filters Header -->
+      <div class="px-5 sm:px-6 pt-3 border-b border-stone-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print">
+        <nav class="flex items-center gap-1 sm:gap-5 overflow-x-auto table-scroll -mb-px" aria-label="Tab Laporan">
+          <button onclick="switchTab('kas')" id="tab-kas" class="tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-semibold text-brand-900 border-b-2 border-brand-800 transition-colors">
+            Buku Kas Harian
+          </button>
+          <button onclick="switchTab('lr')" id="tab-lr" class="tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 transition-colors">
+            Laba Rugi
+          </button>
+          <button onclick="switchTab('neraca')" id="tab-neraca" class="tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 transition-colors">
+            Neraca
+          </button>
+          <button onclick="switchTab('spp')" id="tab-spp" class="tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 transition-colors">
+            Rekap SPP Santri
+          </button>
+          <button onclick="switchTab('tabungan')" id="tab-tabungan" class="tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 transition-colors">
+            Laporan Tabungan
+          </button>
+          <a href="santri.html" class="inline-flex items-center gap-1 whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-brand-700 border-b-2 border-transparent hover:text-brand-900 transition-colors">
+            <span>Data Santri</span>
+            <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <a href="ustadz.html" class="inline-flex items-center gap-1 whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-brand-700 border-b-2 border-transparent hover:text-brand-900 transition-colors">
+            <span>Data Ustadz / Guru</span>
+            <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <a href="tabungan.html" class="inline-flex items-center gap-1 whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-sky-800 border-b-2 border-transparent hover:text-sky-900 transition-colors">
+            <span>Kelola Tabungan</span>
+            <svg class="w-3 h-3 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2 pb-3 lg:pb-2.5">
+          <button id="kyaiBackOverview" type="button" onclick="backToKyaiOverview()" class="hidden px-3 py-1.5 rounded-lg bg-brand-50 border border-brand-100 text-xs font-medium text-brand-800 hover:bg-brand-100 transition">Kembali ke ringkasan</button>
+          <select id="printReportType" aria-label="Pilih laporan untuk dicetak" class="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700">
+            <option value="kas">Buku Kas Harian</option>
+            <option value="lr">Laporan Laba Rugi</option>
+            <option value="neraca">Neraca</option>
+            <option value="spp">Rekapitulasi SPP</option>
+            <option value="tabungan">Laporan Tabungan</option>
+          </select>
+          <button type="button" onclick="printSelectedReport()" class="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-900 hover:bg-brand-100 transition">Cetak PDF</button>
+          <button type="button" onclick="downloadOfficeFile('excel','view-'+state.activeReport,'laporan-'+state.activeReport)" class="px-3 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">Excel</button>
+          <button type="button" onclick="downloadOfficeFile('word','view-'+state.activeReport,'laporan-'+state.activeReport)" class="px-3 py-1.5 rounded-lg border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">Word</button>
+          <div class="relative flex-1 sm:flex-initial">
+            <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="filterSearch" oninput="applyTransactionFilters()" placeholder="Cari santri / keterangan..." class="bg-stone-50 border border-stone-200/90 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-800 placeholder:text-stone-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/10 w-full sm:w-48 transition" />
+          </div>
+          <select id="filterUnit" onchange="applyTransactionFilters()" aria-label="Filter Unit" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:bg-white focus:border-brand-600 focus:outline-none transition">
+            <option value="ALL">Semua Unit</option>
+            <option>Sekretariat</option>
+            <option>Pendidikan / Madrasah</option>
+            <option>Asrama &amp; Dapur</option>
+            <option>Koperasi Pesantren</option>
+            <option>Pembangunan</option>
+          </select>
+          <select id="filterYear" onchange="applyTransactionFilters()" aria-label="Filter Tahun" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-700 tabular-nums focus:bg-white focus:border-brand-600 focus:outline-none transition">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="ALL">Semua Tahun</option>
+          </select>
+          <select id="filterMonth" onchange="applyTransactionFilters()" aria-label="Filter Bulan" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:bg-white focus:border-brand-600 focus:outline-none transition">
+            <option value="ALL">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 1: BUKU KAS HARIAN -->
+      <div id="view-kas" class="p-5 sm:p-6">
+        <div class="hidden print-only text-center mb-6 pb-4 border-b border-stone-300">
+          <h3 class="font-bold text-base tracking-wide text-stone-900">BUKU KAS HARIAN</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Yayasan Pesantren Thayyiba Fathurrahman</p>
+        </div>
+        <div id="bulkTransactionActions" class="hidden no-print mb-3 items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/70 px-3.5 py-2.5">
+          <span id="selectedTransactionCount" class="text-xs font-medium text-brand-900">0 transaksi dipilih</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="clearTransactionSelection()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:bg-white">Batal pilih</button>
+            <button type="button" id="btnDeleteSelectedTransactions" onclick="deleteSelectedTransactions()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60">Hapus pilihan</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-stone-200 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-500 bg-stone-50/70">
+                <th id="transactionSelectHeader" class="hidden py-3 px-3 text-center whitespace-nowrap no-print">
+                  <input id="selectAllTransactions" type="checkbox" onchange="toggleSelectAllTransactions(this.checked)" aria-label="Pilih semua transaksi yang tampil" class="h-4 w-4 rounded border-stone-300 text-brand-700 focus:ring-brand-600" />
+                </th>
+                <th class="py-3 px-3 whitespace-nowrap rounded-l-lg">Tanggal</th>
+                <th class="py-3 px-3 whitespace-nowrap">Unit</th>
+                <th class="py-3 px-3 whitespace-nowrap">Pos Akun</th>
+                <th class="py-3 px-3 whitespace-nowrap">Santri / Penerima</th>
+                <th class="py-3 px-3 min-w-[200px]">Keterangan</th>
+                <th class="py-3 px-3 whitespace-nowrap">Metode</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Kas Masuk</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Kas Keluar</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Saldo</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap no-print action-col rounded-r-lg">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kasTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: LAPORAN LABA RUGI -->
+      <div id="view-lr" class="p-6 sm:p-8 hidden">
+        <div class="text-center mb-7">
+          <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">Laporan Aktivitas</div>
+          <h3 class="font-semibold text-xl text-brand-900 mt-1">Laporan Laba Rugi</h3>
+          <p class="text-xs text-stone-500 mt-1">Yayasan Pesantren Thayyiba Fathurrahman</p>
+        </div>
+        <div class="max-w-2xl mx-auto border border-stone-200/80 rounded-2xl overflow-hidden">
+          <table class="w-full text-sm" id="lrTable"></table>
+        </div>
+      </div>
+
+      <!-- TAB 3: NERACA -->
+      <div id="view-neraca" class="p-6 sm:p-8 hidden">
+        <div class="text-center mb-7">
+          <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">Laporan Posisi Keuangan</div>
+          <h3 class="font-semibold text-xl text-brand-900 mt-1">Neraca Yayasan</h3>
+          <p class="text-xs text-stone-500 mt-1">Yayasan Pesantren Thayyiba Fathurrahman</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto" id="neracaContainer"></div>
+      </div>
+
+      <!-- TAB 4: REKAP SPP SANTRI -->
+      <div id="view-spp" class="p-5 sm:p-6 hidden">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+          <div>
+            <h3 class="font-semibold text-base text-brand-900">Rekapitulasi SPP per Santri</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Ringkasan status pembayaran bulanan seluruh santri terdaftar.</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-medium text-stone-600 no-print">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Lunas</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Cicilan</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-stone-300"></span>Belum Bayar</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-xs text-left" id="sppMatrixTable"></table>
+        </div>
+      </div>
+
+      <!-- TAB 5: TABUNGAN SANTRI -->
+      <div id="view-tabungan" class="p-5 sm:p-6 hidden space-y-6">
+        <div class="hidden print-only text-center mb-4 pb-3 border-b border-stone-300">
+          <h3 class="font-bold text-base tracking-wide text-stone-900">REKAP &amp; MUTASI TABUNGAN SANTRI</h3>
+          <p class="text-xs text-stone-500 mt-0.5">Yayasan Pesantren Thayyiba Fathurrahman</p>
+        </div>
+
+        <!-- Ringkasan Tabungan -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl border border-sky-200/80 bg-sky-50/60 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.06em] text-sky-800">Total Saldo Titipan</div>
+            <div id="tbTotalBalance" class="text-xl font-bold text-sky-950 tabular-nums mt-1">Rp 0</div>
+            <div id="tbActiveSavers" class="text-[11px] text-sky-700/80 mt-0.5">0 santri memiliki saldo</div>
+          </div>
+          <div class="rounded-2xl border border-stone-200/80 bg-emerald-50/60 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.06em] text-emerald-700">Total Setoran</div>
+            <div id="tbTotalDeposit" class="text-xl font-bold text-emerald-800 tabular-nums mt-1">Rp 0</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">Akumulasi setoran santri</div>
+          </div>
+          <div class="rounded-2xl border border-stone-200/80 bg-rose-50/60 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-[0.06em] text-rose-700">Total Penarikan</div>
+            <div id="tbTotalWithdraw" class="text-xl font-bold text-rose-700 tabular-nums mt-1">Rp 0</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">Akumulasi penarikan santri</div>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3">
+          <div>
+            <h3 class="text-sm font-semibold text-sky-900">Pengelolaan Tabungan di Halaman Terpisah</h3>
+            <p class="mt-0.5 text-xs text-sky-800/80">Catat setoran, penarikan, dan hapus mutasi melalui halaman Tabungan Santri.</p>
+          </div>
+          <a href="tabungan.html" class="rounded-lg bg-brand-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700">Buka Tabungan Santri</a>
+        </div>
+
+        <!-- Sub-view Switcher: Rekap Saldo vs Riwayat Mutasi -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 pb-3">
+          <div class="inline-flex bg-stone-100 p-1 rounded-xl border border-stone-200/70 text-xs font-medium no-print">
+            <button type="button" id="tbSubBtn-rekap" onclick="switchSavingSubView('rekap')" class="px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition">
+              Saldo per Santri
+            </button>
+            <button type="button" id="tbSubBtn-mutasi" onclick="switchSavingSubView('mutasi')" class="px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition">
+              Riwayat Mutasi
+            </button>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <select id="tbFilterSantri" onchange="renderSavings()" aria-label="Filter Santri Tabungan" class="bg-stone-50 border border-stone-200/90 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:bg-white focus:border-brand-600 focus:outline-none">
+              <option value="ALL">Semua Santri</option>
+            </select>
+            <button type="button" onclick="printCurrentReport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-stone-700 bg-white border border-stone-200 hover:bg-stone-50 transition">
+              Cetak
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabel 5A: Saldo per Santri -->
+        <div id="tbSubView-rekap" class="overflow-x-auto table-scroll">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-stone-200 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-500 bg-stone-50/70">
+                <th class="py-3 px-3 whitespace-nowrap rounded-l-lg">NIS</th>
+                <th class="py-3 px-3 whitespace-nowrap">Nama Santri</th>
+                <th class="py-3 px-3 whitespace-nowrap">Kelas</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Total Setoran</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Total Penarikan</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Saldo Akhir</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap no-print rounded-r-lg">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="savingSummaryBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Tabel 5B: Riwayat Mutasi Tabungan -->
+        <div id="tbSubView-mutasi" class="overflow-x-auto table-scroll hidden">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-stone-200 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-500 bg-stone-50/70">
+                <th class="py-3 px-3 whitespace-nowrap rounded-l-lg">Tanggal</th>
+                <th class="py-3 px-3 whitespace-nowrap">NIS</th>
+                <th class="py-3 px-3 whitespace-nowrap">Nama Santri</th>
+                <th class="py-3 px-3 whitespace-nowrap">Jenis</th>
+                <th class="py-3 px-3 min-w-[200px]">Keterangan</th>
+                <th class="py-3 px-3 whitespace-nowrap">Metode</th>
+                <th class="py-3 px-3 text-right whitespace-nowrap">Nominal</th>
+                <th class="py-3 px-3 text-center whitespace-nowrap no-print rounded-r-lg">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="savingHistoryBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="text-center text-[11px] text-stone-400 pb-4 no-print">
+      Yayasan Pesantren Thayyiba Fathurrahman · Sistem Pembukuan Keuangan, SPP &amp; Tabungan Santri
+    </footer>
+  </main>
+  </div><!-- /#appShell -->
+
+  <!-- MODAL: VERIFIKASI PASSWORD GANTI MODE -->
+  <div id="switchAuthModal" class="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeSwitchAuthModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-sm w-full shadow-xl border border-stone-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 id="switchAuthTitle" class="font-semibold text-base text-brand-900">Verifikasi Password</h3>
+        <button onclick="closeSwitchAuthModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSwitchAuth(event)" class="p-6 space-y-4">
+        <p id="switchAuthDesc" class="text-xs text-stone-500 leading-relaxed"></p>
+        <div>
+          <label for="switchPwInput" class="block text-xs font-medium text-stone-600 mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password" id="switchPwInput" required placeholder="Masukkan password..." class="field pr-10" />
+            <button type="button" onclick="togglePwVisibility('switchPwInput', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 transition" aria-label="Tampilkan password">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p id="switchAuthError" class="hidden text-xs text-rose-600 mt-1.5"></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeSwitchAuthModal()" class="px-4 py-2 text-sm font-medium text-stone-600 rounded-xl border border-stone-200 hover:bg-stone-50 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-brand-800 hover:bg-brand-700 text-white transition">Buka Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GANTI PASSWORD -->
+  <div id="changePwModal" class="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeChangePwModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-sm w-full shadow-xl border border-stone-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 class="font-semibold text-base text-brand-900">Ganti Password</h3>
+        <button onclick="closeChangePwModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="p-6 space-y-3.5 text-sm">
+        <p class="text-xs text-stone-500 leading-relaxed">Perubahan password disimpan di browser perangkat ini.</p>
+        <div>
+          <label for="cpTargetRole" class="block text-xs font-medium text-stone-600 mb-1">Mode yang Diubah</label>
+          <select id="cpTargetRole" class="field">
+            <option value="bendahara">Mode Bendahara</option>
+            <option value="kyai">Mode Pantau Kyai</option>
+          </select>
+        </div>
+        <div>
+          <label for="cpCurrentPw" class="block text-xs font-medium text-stone-600 mb-1">Password Bendahara Saat Ini</label>
+          <input type="password" id="cpCurrentPw" required placeholder="Verifikasi password lama" class="field" />
+        </div>
+        <div>
+          <label for="cpNewPw" class="block text-xs font-medium text-stone-600 mb-1">Password Baru</label>
+          <input type="password" id="cpNewPw" required minlength="12" placeholder="Minimal 12 karakter" class="field" />
+        </div>
+        <div>
+          <label for="cpConfirmPw" class="block text-xs font-medium text-stone-600 mb-1">Konfirmasi Password Baru</label>
+          <input type="password" id="cpConfirmPw" required minlength="6" placeholder="Ulangi password baru" class="field" />
+        </div>
+        <p id="cpError" class="hidden text-xs text-rose-600"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChangePwModal()" class="px-4 py-2 text-sm font-medium text-stone-600 rounded-xl border border-stone-200 hover:bg-stone-50 transition">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-xl bg-brand-800 hover:bg-brand-700 text-white transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONEKSI GOOGLE SHEETS -->
+  <div id="configModal" class="fixed inset-0 bg-stone-950/35 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50" onclick="if(event.target===this) closeConfigModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-lg w-full shadow-xl border border-stone-200/80 overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 class="font-semibold text-base text-brand-900">Koneksi Google Sheets</h3>
+        <button onclick="closeConfigModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-xs leading-relaxed text-stone-500">
+          Koneksi Google Sheets diatur oleh pengelola di server. Semua perangkat memakai koneksi yang sama; URL tidak perlu dimasukkan di HP atau browser.
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeConfigModal()" class="px-4 py-2 text-sm font-medium text-white rounded-xl bg-brand-800 hover:bg-brand-700 transition">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DATA USTADZ / GURU -->
+  <div id="staffModal" class="fixed inset-0 bg-stone-950/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-[80]" onclick="if(event.target===this) closeStaffModal()">
+    <div class="modal-card bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-xl border border-stone-200/80">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="font-semibold text-base text-brand-900">Data Ustadz / Guru / Staf</h3>
+          <p class="text-xs text-stone-500 mt-1">Isi jabatan dan nominal kafalah bulanan sebagai nilai saran.</p>
+        </div>
+        <button type="button" onclick="closeStaffModal()" class="p-1 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-5">
+        <form id="staffForm" onsubmit="saveStaff(event)" class="rounded-xl border border-brand-100 bg-brand-50/50 p-4 space-y-3">
+          <input type="hidden" id="staffId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="staffName" class="block text-xs font-medium text-stone-600 mb-1">Nama lengkap</label>
+              <input id="staffName" type="text" required maxlength="120" class="field" placeholder="Contoh: Ust. Andika" />
+            </div>
+            <div>
+              <label for="staffPosition" class="block text-xs font-medium text-stone-600 mb-1">Jabatan</label>
+              <input id="staffPosition" type="text" required maxlength="120" class="field" placeholder="Contoh: Guru Tahfidz" />
+            </div>
+            <div>
+              <label for="staffMonthlyKafalah" class="block text-xs font-medium text-stone-600 mb-1">Nominal kafalah / bulan</label>
+              <input id="staffMonthlyKafalah" type="text" data-rupiah required inputmode="numeric" class="field tabular-nums" placeholder="1500000" />
+            </div>
+            <div>
+              <label for="staffStatus" class="block text-xs font-medium text-stone-600 mb-1">Status</label>
+              <select id="staffStatus" class="field">
+                <option>Aktif</option>
+                <option>Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="btnCancelStaffEdit" onclick="resetStaffForm()" class="hidden px-3 py-2 rounded-lg border border-stone-200 bg-white text-xs font-medium text-stone-600 hover:bg-stone-50">Batal Edit</button>
+            <button type="submit" id="btnSaveStaff" class="px-4 py-2 rounded-lg bg-brand-800 text-white text-xs font-semibold hover:bg-brand-700">Simpan Data Staf</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500">
+                <th class="py-2.5 px-3">Nama</th>
+                <th class="py-2.5 px-3">Jabatan</th>
+                <th class="py-2.5 px-3 text-right">Kafalah / bulan</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTLE TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print px-4 py-2.5 rounded-xl bg-brand-900 text-white text-xs font-medium shadow-lg flex items-center gap-2">
+    <span id="toastDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <div id="receiptPrintArea" aria-hidden="true"></div>
+  <div id="receiptPrintOptionsModal" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-stone-950/40 p-4" onclick="if(event.target===this) closeReceiptPrintOptions()">
+    <form class="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl sm:p-6" onsubmit="confirmReceiptPrint(event)">
+      <h2 class="text-lg font-semibold text-brand-900">Pilih format cetak kwitansi SPP</h2>
+      <p class="mt-1 text-sm text-stone-500">Pilih jenis kertas. Printer tujuan dipilih pada dialog cetak berikutnya.</p>
+      <fieldset class="mt-5 space-y-3">
+        <legend class="sr-only">Format kertas kwitansi</legend>
+        <label class="flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3 hover:border-brand-300">
+          <input type="radio" name="receiptPaperFormat" value="ncr" checked class="mt-1 accent-brand-800" />
+          <span>
+            <span class="block text-sm font-semibold text-stone-800">Continuous Form NCR — 2 rangkap</span>
+            <span class="mt-1 block text-xs leading-relaxed text-stone-500">Satu cetakan untuk lembar wali dan arsip. Ukuran awal 9,5 × 5,5 inci; sesuaikan dengan form di printer.</span>
+          </span>
+        </label>
+        <label class="flex cursor-pointer gap-3 rounded-xl border border-stone-200 p-3 hover:border-brand-300">
+          <input type="radio" name="receiptPaperFormat" value="a4" class="mt-1 accent-brand-800" />
+          <span>
+            <span class="block text-sm font-semibold text-stone-800">HVS A4 — dua bukti A5</span>
+            <span class="mt-1 block text-xs leading-relaxed text-stone-500">A4 mendatar berisi dua kwitansi A5 tegak berdampingan: salinan wali dan arsip, dengan garis potong tengah.</span>
+          </span>
+        </label>
+      </fieldset>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" onclick="closeReceiptPrintOptions()" class="rounded-lg border border-stone-200 px-4 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50">Batal</button>
+        <button type="submit" class="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Lanjutkan cetak</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    const ACCOUNTS = {
+      IN: [
+        "Pendapatan SPP / Syahriah Santri (Laba Rugi)",
+        "Donasi / Infaq / Wakaf Tunai (Laba Rugi)",
+        "Pendapatan Unit Usaha / Koperasi (Laba Rugi)",
+        "Pendapatan Lain-lain (Laba Rugi)",
+        "Setoran Modal / Wakaf Awal (Neraca)",
+        "Penerimaan Pinjaman / Utang (Neraca)"
+      ],
+      OUT: [
+        "Biaya Dapur & Konsumsi Santri (Laba Rugi)",
+        "Kafalah Ustadz / Ustadzah & Karyawan (Laba Rugi)",
+        "Listrik, Air & Internet Pondok (Laba Rugi)",
+        "Operasional Pendidikan & Kitab (Laba Rugi)",
+        "Pemeliharaan Gedung & Asrama (Laba Rugi)",
+        "Biaya Administrasi & Lain-lain (Laba Rugi)",
+        "Pembelian Aset / Inventaris Pondok (Neraca)",
+        "Pembayaran Cicilan Utang (Neraca)"
+      ]
+    };
+
+    let state = {
+      scriptUrl: "/.netlify/functions/sheets-proxy",
+      role: new URLSearchParams(window.location.search).get("mode") === "kyai" ? "kyai" : "bendahara",
+      students: JSON.parse(localStorage.getItem("thayyiba_students") || "[]"),
+      transactions: JSON.parse(localStorage.getItem("thayyiba_tx") || "[]"),
+      savings: JSON.parse(localStorage.getItem("thayyiba_savings") || "[]"),
+      staff: JSON.parse(localStorage.getItem("thayyiba_staff") || "[]"),
+      savingSubView: "rekap",
+      editingTxId: "",
+      editingTxRowNumber: 0,
+      selectedTransactionIds: new Set(),
+      editingStaffId: "",
+      activeReport: "kas"
+    };
+    let transactionEditPortal = null;
+
+    const fmtRp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    let toastTimer = null;
+    function showToast(message, tone = "success") {
+      const el = document.getElementById("toast");
+      const dot = document.getElementById("toastDot");
+      document.getElementById("toastMsg").textContent = message;
+      dot.className = "w-1.5 h-1.5 rounded-full " + (tone === "error" ? "bg-rose-400" : tone === "info" ? "bg-amber-400" : "bg-emerald-400");
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function setSyncBadge(label, tone) {
+      const badge = document.getElementById("syncBadge");
+      const styles = {
+        local: ["bg-amber-50 text-amber-800 border-amber-200/70", "bg-amber-500"],
+        syncing: ["bg-stone-100 text-stone-600 border-stone-200", "bg-stone-400 animate-pulse"],
+        connected: ["bg-emerald-50 text-emerald-800 border-emerald-200/70", "bg-emerald-500"],
+        error: ["bg-rose-50 text-rose-700 border-rose-200/70", "bg-rose-500"]
+      };
+      const [cls, dot] = styles[tone] || styles.local;
+      badge.className = `inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full border ${cls}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dot}"></span><span>${esc(label)}</span>`;
+    }
+
+    const PW_SALT = "thayyiba_fathurrahman_v1:";
+    const DEFAULT_PW_HASHES = {
+      bendahara: "441eb3e96f40049e62749d40e82b55d94601198655f0e4d944ec14e5b7ef9abf",
+      kyai: "db914775f0a4137b1302ef06a1f91e66c03b69c2b5e0376954c0a1dd687f8260"
+    };
+
+    function sha256Hex(input) {
+      const utf8 = unescape(encodeURIComponent(String(input)));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [
+        0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+        0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+      ];
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+      bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      const W = new Array(64);
+      for (let i = 0; i < bytes.length; i += 64) {
+        for (let t = 0; t < 16; t++) {
+          W[t] = (bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+          const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+          W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + temp1) | 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0;
+        H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0;
+        H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    function getPasswordHashes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("thayyiba_pw_hashes") || "{}");
+        return {
+          bendahara: saved.bendahara || DEFAULT_PW_HASHES.bendahara,
+          kyai: saved.kyai || DEFAULT_PW_HASHES.kyai
+        };
+      } catch (_) {
+        return { ...DEFAULT_PW_HASHES };
+      }
+    }
+
+    function verifyPassword(role, rawPw) {
+      const hashes = getPasswordHashes();
+      return sha256Hex(PW_SALT + String(rawPw || "")) === hashes[role];
+    }
+
+    function togglePwVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      const show = el.type === "password";
+      el.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
+      btn.classList.toggle("text-brand-800", show);
+      btn.classList.toggle("text-stone-400", !show);
+    }
+
+    let gateRole = new URLSearchParams(window.location.search).get("mode") === "kyai" ? "kyai" : "bendahara";
+    let pendingSwitchRole = null;
+    let pendingBackendPassword = "";
+
+    function selectGateRole(role) {
+      gateRole = role;
+      const isKyai = role === "kyai";
+      document.getElementById("gateRoleBendahara").className = isKyai
+        ? "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all"
+        : "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all";
+      document.getElementById("gateRoleKyai").className = isKyai
+        ? "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-white text-brass-600 shadow-sm transition-all"
+        : "inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all";
+      document.getElementById("gatePwLabel").textContent = isKyai ? "Password Mode Pantau Kyai" : "Password Mode Bendahara";
+      document.getElementById("gateSubmitText").textContent = isKyai ? "Masuk sebagai Pantau Kyai" : "Masuk sebagai Bendahara";
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("gatePassword").value = "";
+      document.getElementById("gatePassword").focus();
+    }
+
+    async function handleGateLogin(e) {
+      e.preventDefault();
+      const pw = document.getElementById("gatePassword").value;
+      const errEl = document.getElementById("authError");
+      try {
+        if (state.scriptUrl) {
+          await ThayyibaAuth.login(state.scriptUrl, gateRole, pw);
+          pendingBackendPassword = "";
+        } else {
+          if (!verifyPassword(gateRole, pw)) throw new Error("Password tidak sesuai.");
+          pendingBackendPassword = pw;
+        }
+        errEl.classList.add("hidden");
+        document.getElementById("gatePassword").value = "";
+        enterApp(gateRole);
+      } catch (err) {
+        errEl.textContent = err.message || "Login gagal.";
+        errEl.classList.remove("hidden");
+        if (window.matchMedia("(pointer: fine)").matches) {
+          document.getElementById("gatePassword").select();
+        }
+      }
+    }
+
+    function enterApp(role) {
+      try {
+        setRole(role);
+      } catch (err) {
+        console.error("Gagal menyiapkan aplikasi", err);
+        document.getElementById("authError").textContent = "Aplikasi gagal dimuat. Muat ulang halaman dan coba lagi.";
+        document.getElementById("authError").classList.remove("hidden");
+        return;
+      }
+      sessionStorage.setItem("thayyiba_auth_role", role);
+      document.getElementById("authGate").classList.add("hidden");
+      const appShell = document.getElementById("appShell");
+      appShell.classList.remove("hidden");
+      if (state.scriptUrl) {
+        appShell.inert = true;
+        appShell.setAttribute("aria-busy", "true");
+        renderAll();
+        syncFromSheets()
+          .then(() => applyUrlQueryParams())
+          .finally(() => {
+            appShell.inert = false;
+            appShell.removeAttribute("aria-busy");
+          });
+      } else {
+        renderAll();
+        applyUrlQueryParams();
+        openConfigModal();
+      }
+    }
+
+    function applyUrlQueryParams() {
+      const params = new URLSearchParams(window.location.search);
+      const payNis = params.get("pay");
+      const tabParam = params.get("tab");
+      const nisParam = params.get("nis");
+
+      if (tabParam === "tabungan") {
+        const target = new URL("tabungan.html", window.location.href);
+        if (nisParam) target.searchParams.set("nis", nisParam);
+        const savingType = params.get("type");
+        if (savingType === "DEPOSIT" || savingType === "WITHDRAW") target.searchParams.set("type", savingType);
+        if (state.role === "kyai") target.searchParams.set("mode", "kyai");
+        window.location.href = target.href;
+        return;
+      }
+
+      if (!payNis || state.role !== "bendahara") return;
+      const st = state.students.find(s => s.nis === payNis && isSantriAktif(s));
+      if (!st) return;
+      document.getElementById("txType").value = "IN";
+      updateAccountOptions();
+      const sppAcc = ACCOUNTS.IN.find(a => a.includes("SPP"));
+      if (sppAcc) document.getElementById("txAccount").value = sppAcc;
+      toggleSppFields();
+      document.getElementById("txSantri").value = payNis;
+      onSelectSantri();
+      document.getElementById("bendaharaPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(`Form SPP siap untuk ${st.name}`);
+      history.replaceState({}, "", window.location.pathname);
+    }
+
+    function logout() {
+      ThayyibaAuth.clear();
+      pendingBackendPassword = "";
+      sessionStorage.removeItem("thayyiba_auth_role");
+      closeConfigModal();
+      closeSwitchAuthModal();
+      closeChangePwModal();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authGate").classList.remove("hidden");
+      selectGateRole(state.role);
+    }
+
+    function requestRoleSwitch(targetRole) {
+      if (sessionStorage.getItem("thayyiba_auth_role") === targetRole && state.role === targetRole) return;
+      pendingSwitchRole = targetRole;
+      const label = targetRole === "kyai" ? "Mode Pantau Kyai" : "Mode Bendahara";
+      document.getElementById("switchAuthTitle").textContent = `Masuk ke ${label}`;
+      document.getElementById("switchAuthDesc").textContent = `Masukkan password ${label} untuk berpindah mode.`;
+      document.getElementById("switchPwInput").value = "";
+      document.getElementById("switchPwInput").type = "password";
+      document.getElementById("switchAuthError").classList.add("hidden");
+      document.getElementById("switchAuthModal").classList.replace("hidden", "flex");
+      setTimeout(() => document.getElementById("switchPwInput").focus(), 40);
+    }
+
+    function closeSwitchAuthModal() {
+      pendingSwitchRole = null;
+      document.getElementById("switchAuthModal").classList.replace("flex", "hidden");
+    }
+
+    async function handleSwitchAuth(e) {
+      e.preventDefault();
+      if (!pendingSwitchRole) return;
+      const pw = document.getElementById("switchPwInput").value;
+      const errEl = document.getElementById("switchAuthError");
+      try {
+        if (state.scriptUrl) {
+          await ThayyibaAuth.login(state.scriptUrl, pendingSwitchRole, pw);
+        } else if (!verifyPassword(pendingSwitchRole, pw)) {
+          throw new Error("Password tidak sesuai. Silakan coba lagi.");
+        }
+      } catch (err) {
+        errEl.textContent = err.message || "Login gagal.";
+        errEl.classList.remove("hidden");
+        document.getElementById("switchPwInput").select();
+        return;
+      }
+      const nextRole = pendingSwitchRole;
+      sessionStorage.setItem("thayyiba_auth_role", nextRole);
+      closeSwitchAuthModal();
+      setRole(nextRole);
+      if (state.scriptUrl) await syncFromSheets();
+      showToast(`Berhasil masuk ke mode ${nextRole === "kyai" ? "Pantau Kyai" : "Bendahara"}`);
+    }
+
+    function openChangePwModal() {
+      if (state.role !== "bendahara") return;
+      document.getElementById("cpTargetRole").value = "bendahara";
+      document.getElementById("cpCurrentPw").value = "";
+      document.getElementById("cpNewPw").value = "";
+      document.getElementById("cpConfirmPw").value = "";
+      document.getElementById("cpError").classList.add("hidden");
+      document.getElementById("changePwModal").classList.replace("hidden", "flex");
+    }
+
+    function closeChangePwModal() {
+      document.getElementById("changePwModal").classList.replace("flex", "hidden");
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const target = document.getElementById("cpTargetRole").value;
+      const currentPw = document.getElementById("cpCurrentPw").value;
+      const newPw = document.getElementById("cpNewPw").value;
+      const confirmPw = document.getElementById("cpConfirmPw").value;
+      const errEl = document.getElementById("cpError");
+
+      if (!state.scriptUrl && !verifyPassword("bendahara", currentPw)) {
+        errEl.textContent = "Password Bendahara saat ini salah.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (newPw.length < 12) {
+        errEl.textContent = "Password baru minimal 12 karakter.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (newPw !== confirmPw) {
+        errEl.textContent = "Konfirmasi password baru tidak sama.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        if (state.scriptUrl) {
+          const result = await ThayyibaAuth.request(state.scriptUrl, {
+            action: "change_password",
+            targetRole: target,
+            currentPassword: currentPw,
+            newPassword: newPw
+          });
+          ThayyibaAuth.acceptSession(result);
+        } else {
+          const hashes = getPasswordHashes();
+          hashes[target] = sha256Hex(PW_SALT + newPw);
+          localStorage.setItem("thayyiba_pw_hashes", JSON.stringify(hashes));
+        }
+        closeChangePwModal();
+        showToast(`Password mode ${target === "kyai" ? "Pantau Kyai" : "Bendahara"} diperbarui`);
+      } catch (err) {
+        errEl.textContent = err.message || "Gagal mengubah password.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function init() {
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("txDate").value = today;
+      document.getElementById("txStaffMonth").value = MONTHS[new Date().getMonth()];
+      updateAccountOptions();
+      updateTransactionDraftControls();
+      const sessionRole = ThayyibaAuth.role() || sessionStorage.getItem("thayyiba_auth_role");
+      if (sessionRole === "bendahara" || sessionRole === "kyai") {
+        if (!state.scriptUrl || (ThayyibaAuth.isOnlineSession() && ThayyibaAuth.role() === sessionRole)) {
+          enterApp(sessionRole);
+        } else {
+          sessionStorage.removeItem("thayyiba_auth_role");
+          ThayyibaAuth.clear();
+          selectGateRole(gateRole);
+        }
+      } else {
+        selectGateRole(gateRole);
+      }
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.body.dataset.userRole = role;
+      window.dispatchEvent(new CustomEvent("thayyiba:rolechange", { detail: { role: role } }));
+      state.selectedTransactionIds.clear();
+      const isKyai = role === "kyai";
+      document.getElementById("bendaharaPanel").classList.toggle("hidden", isKyai);
+      document.getElementById("kyaiNotice").classList.toggle("hidden", !isKyai);
+      document.getElementById("kyaiOverview").classList.toggle("hidden", !isKyai);
+      document.getElementById("reportSection").classList.toggle("hidden", isKyai);
+      document.getElementById("kyaiBackOverview").classList.toggle("hidden", !isKyai);
+      const pwBtn = document.getElementById("btnChangePw");
+      if (pwBtn) pwBtn.classList.toggle("hidden", isKyai);
+
+      document.getElementById("btnRoleBendahara").className = isKyai
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition-all";
+      document.getElementById("btnRoleKyai").className = isKyai
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-brass-600 shadow-sm transition-all"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition-all";
+
+      renderAll();
+    }
+
+    function openKyaiReport(name) {
+      if (name === "tabungan") {
+        window.location.href = "tabungan.html?mode=kyai";
+        return;
+      }
+      document.getElementById("kyaiOverview").classList.add("hidden");
+      document.getElementById("reportSection").classList.remove("hidden");
+      switchTab(name);
+      document.getElementById("reportSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function backToKyaiOverview() {
+      document.getElementById("reportSection").classList.add("hidden");
+      document.getElementById("kyaiOverview").classList.remove("hidden");
+      document.getElementById("kyaiOverview").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function applyKyaiFilters() {
+      document.getElementById("filterYear").value = document.getElementById("kyaiYearFilter").value;
+      document.getElementById("filterMonth").value = document.getElementById("kyaiMonthFilter").value;
+      document.getElementById("filterUnit").value = document.getElementById("kyaiUnitFilter").value;
+      state.selectedTransactionIds.clear();
+      renderAll();
+    }
+
+    let activePrintCleanup = null;
+
+    function getSelectedOptionText(id) {
+      const select = document.getElementById(id);
+      return select && select.selectedOptions.length ? select.selectedOptions[0].textContent.trim() : "";
+    }
+
+    function getReportTitle(reportId) {
+      if (reportId === "tabungan") {
+        return state.savingSubView === "mutasi" ? "Riwayat Mutasi Tabungan Santri" : "Rekap Saldo Tabungan Santri";
+      }
+      return ({
+        kas: "Buku Kas Harian",
+        lr: "Laporan Laba Rugi",
+        neraca: "Neraca",
+        spp: "Rekapitulasi SPP Santri"
+      })[reportId] || "Laporan Keuangan";
+    }
+
+    function getReportPeriodText(reportId = state.activeReport) {
+      if (reportId === "tabungan") {
+        const parts = [];
+        if (state.savingSubView === "mutasi") {
+          const year = getSelectedOptionText("filterYear");
+          const month = getSelectedOptionText("filterMonth");
+          if (year && year !== "Semua Tahun") parts.push(year);
+          if (month && month !== "Semua Bulan") parts.push(month);
+        }
+        const studentFilter = document.getElementById("tbFilterSantri");
+        if (studentFilter && studentFilter.value !== "ALL") {
+          parts.push(`Santri: ${getSelectedOptionText("tbFilterSantri")}`);
+        }
+        const search = document.getElementById("filterSearch").value.trim();
+        if (search) parts.push(`Pencarian: ${search}`);
+        return parts.join(" · ") || (state.savingSubView === "mutasi" ? "Semua Periode" : "Semua Santri");
+      }
+      const year = getSelectedOptionText("filterYear");
+      const month = getSelectedOptionText("filterMonth");
+      const unit = getSelectedOptionText("filterUnit");
+      return [year, month === "Semua Bulan" ? "" : month, unit === "Semua Unit" ? "" : unit].filter(Boolean).join(" · ") || "Semua Periode";
+    }
+
+    function getReportPrintTargetId(reportId) {
+      if (reportId === "tabungan") {
+        return state.savingSubView === "mutasi" ? "tbSubView-mutasi" : "tbSubView-rekap";
+      }
+      return "view-" + reportId;
+    }
+
+    function printCurrentReport() {
+      const kyaiOverview = document.getElementById("kyaiOverview");
+      const isKyaiOverview = state.role === "kyai" && kyaiOverview && !kyaiOverview.classList.contains("hidden");
+      const targetId = isKyaiOverview ? "kyaiOverview" : getReportPrintTargetId(state.activeReport);
+      const title = isKyaiOverview ? "Ringkasan Keuangan" : getReportTitle(state.activeReport);
+      printReportSection(targetId, title, getReportPeriodText(isKyaiOverview ? "overview" : state.activeReport));
+    }
+
+    function printSelectedReport() {
+      const select = document.getElementById("printReportType");
+      const reportId = select && select.value;
+      if (!["kas", "lr", "neraca", "spp", "tabungan"].includes(reportId)) return showToast("Pilih jenis laporan yang valid.", "error");
+      switchTab(reportId);
+      printReportSection(getReportPrintTargetId(reportId), getReportTitle(reportId), getReportPeriodText(reportId));
+    }
+
+    function printReportSection(elementId, title, period) {
+      const target = document.getElementById(elementId);
+      if (!target) return showToast("Bagian laporan tidak ditemukan.", "error");
+      if (activePrintCleanup) activePrintCleanup();
+
+      const parent = target.parentNode;
+      const nextSibling = target.nextSibling;
+      const heading = document.createElement("div");
+      heading.className = "print-report-heading";
+      const headingTitle = document.createElement("h1");
+      headingTitle.textContent = "Yayasan Pesantren Thayyiba Fathurrahman";
+      const reportTitle = document.createElement("p");
+      reportTitle.textContent = title;
+      const reportPeriod = document.createElement("p");
+      reportPeriod.textContent = `Periode: ${period} · Dicetak: ${new Date().toLocaleDateString("id-ID")}`;
+      const logo = document.createElement("img");
+      logo.src = "assets/logo-header-thayyiba-v1.jpg";
+      logo.alt = "Logo Thayyiba International Islamic Boarding School";
+      heading.append(logo, headingTitle, reportTitle, reportPeriod);
+      const signatures = document.createElement("div");
+      signatures.className = "print-report-signatures";
+      signatures.innerHTML = `<div><div>Disiapkan oleh,</div><div class="print-report-signature-line"></div><div>Bendahara</div></div><div><div>Mengetahui,</div><div class="print-report-signature-line"></div><div>Pimpinan</div></div>`;
+      target.insertBefore(heading, target.firstChild);
+      target.appendChild(signatures);
+      target.classList.add("print-report-target");
+      document.body.classList.add("print-report-mode");
+      document.body.appendChild(target);
+
+      let cleanupTimer;
+      const cleanup = () => {
+        if (cleanupTimer) clearTimeout(cleanupTimer);
+        window.removeEventListener("afterprint", cleanup);
+        heading.remove();
+        signatures.remove();
+        target.classList.remove("print-report-target");
+        document.body.classList.remove("print-report-mode");
+        if (parent) parent.insertBefore(target, nextSibling);
+        if (activePrintCleanup === cleanup) activePrintCleanup = null;
+      };
+      activePrintCleanup = cleanup;
+      window.addEventListener("afterprint", cleanup);
+      cleanupTimer = setTimeout(cleanup, 120000);
+      try {
+        window.print();
+      } catch (err) {
+        cleanup();
+        showToast("Gagal membuka dialog cetak.", "error");
+      }
+    }
+
+    let receiptPrintCleanup = null;
+    let pendingReceiptTransaction = null;
+
+    function openReceiptPrintOptions(transaction) {
+      pendingReceiptTransaction = transaction;
+      document.getElementById("receiptPrintOptionsModal").classList.replace("hidden", "flex");
+    }
+
+    function closeReceiptPrintOptions() {
+      document.getElementById("receiptPrintOptionsModal").classList.replace("flex", "hidden");
+      pendingReceiptTransaction = null;
+    }
+
+    function confirmReceiptPrint(event) {
+      event.preventDefault();
+      const transaction = pendingReceiptTransaction;
+      const selection = document.querySelector('input[name="receiptPaperFormat"]:checked');
+      if (!transaction || !selection || !["ncr", "a4"].includes(selection.value)) {
+        return showToast("Pilih format cetak kwitansi yang valid.", "error");
+      }
+      closeReceiptPrintOptions();
+      printTransactionReceipt(transaction, 0, selection.value);
+    }
+
+    function printTransactionReceipt(transactionOrId, rowNumber = 0, paperFormat = "") {
+      const tx = typeof transactionOrId === "string"
+        ? state.transactions.find(item => transactionOrId ? item.id === transactionOrId : Number(item.rowNumber) === Number(rowNumber))
+        : transactionOrId;
+      if (!tx || tx.type !== "IN" || !String(tx.account || "").includes("SPP")) {
+        return showToast("Kwitansi hanya tersedia untuk transaksi SPP.", "error");
+      }
+      if (!paperFormat) return openReceiptPrintOptions(tx);
+      if (!["ncr", "a4"].includes(paperFormat)) return showToast("Format kertas kwitansi tidak valid.", "error");
+
+      if (receiptPrintCleanup) receiptPrintCleanup();
+      const student = state.students.find(item => item.nis === tx.nis);
+      const dateValue = String(tx.date || "").slice(0, 10);
+      const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? new Date(`${dateValue}T00:00:00`) : null;
+      const paymentDate = parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })
+        : (tx.date || "—");
+      const monthFromDescription = String(tx.desc || "").match(/SPP\s+([^\s-]+)/i);
+      const sppMonth = tx.sppMonth || (monthFromDescription ? monthFromDescription[1] : "") || "—";
+      const receiptNumber = tx.id || `SPP-${dateValue || "TANPA-TANGGAL"}-${tx.nis || "TANPA-NIS"}`;
+      const amount = Number(tx.amount || 0);
+      const target = document.getElementById("receiptPrintArea");
+      const renderCopy = copyLabel => `
+        <article class="receipt-paper">
+          <header class="receipt-header">
+            ${copyLabel ? `<span class="receipt-copy-mark">${esc(copyLabel)}</span>` : ""}
+            <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Yayasan Pesantren Thayyiba Fathurrahman" />
+            <div><strong>YAYASAN PESANTREN THAYYIBA FATHURRAHMAN</strong></div>
+            <h1 class="receipt-title">KWITANSI PEMBAYARAN SPP</h1>
+            <div class="receipt-number">No. ${esc(receiptNumber)}</div>
+          </header>
+          <section class="receipt-amount">
+            <span>Telah diterima pembayaran sebesar</span>
+            <strong>${esc(fmtRp(amount))}</strong>
+            <span class="receipt-words">Terbilang: ${esc(ThayyibaSpp.terbilang(amount))}</span>
+          </section>
+          <table class="receipt-details">
+            <tbody>
+              <tr><td>Nama santri</td><td>: ${esc(tx.studentName || (student && student.name) || "—")}</td></tr>
+              <tr><td>NIS</td><td>: ${esc(tx.nis || "—")}</td></tr>
+              <tr><td>Kelas / kamar</td><td>: ${esc((student && student.kelas) || "—")}</td></tr>
+              <tr><td>Bulan tagihan</td><td>: ${esc(sppMonth)}</td></tr>
+              <tr><td>Tanggal pembayaran</td><td>: ${esc(paymentDate)}</td></tr>
+              <tr><td>Metode pembayaran</td><td>: ${esc(tx.method || "—")}</td></tr>
+            </tbody>
+          </table>
+          <p class="receipt-purpose">Pembayaran ini dicatat sebagai pembayaran SPP santri. Terima kasih.</p>
+          ${paperFormat === "ncr" ? `<p class="receipt-copy-note">NCR 2 rangkap · Lembar 1 untuk wali santri · Lembar 2 untuk arsip yayasan</p>` : ""}
+          <div class="receipt-signatures">
+            <div class="receipt-signature"><div>Penerima,</div><div class="receipt-signature-line"></div><div>Bendahara</div></div>
+            <div class="receipt-signature"><div>Orang tua / wali,</div><div class="receipt-signature-line"></div><div>&nbsp;</div></div>
+          </div>
+        </article>`;
+      target.innerHTML = paperFormat === "a4"
+        ? `<section class="receipt-sheet">${renderCopy("SALINAN WALI SANTRI")}<div class="receipt-cutline" aria-hidden="true"></div>${renderCopy("ARSIP YAYASAN")}</section>`
+        : renderCopy("");
+
+      target.setAttribute("aria-hidden", "false");
+      document.body.classList.add("receipt-print-mode");
+      document.body.classList.toggle("receipt-a4-print-mode", paperFormat === "a4");
+      let cleanupTimer;
+      const cleanup = () => {
+        if (cleanupTimer) clearTimeout(cleanupTimer);
+        window.removeEventListener("afterprint", cleanup);
+        document.body.classList.remove("receipt-print-mode");
+        document.body.classList.remove("receipt-a4-print-mode");
+        target.innerHTML = "";
+        target.setAttribute("aria-hidden", "true");
+        if (receiptPrintCleanup === cleanup) receiptPrintCleanup = null;
+      };
+      receiptPrintCleanup = cleanup;
+      window.addEventListener("afterprint", cleanup);
+      cleanupTimer = setTimeout(cleanup, 120000);
+      try {
+        window.print();
+      } catch (err) {
+        cleanup();
+        showToast("Gagal membuka dialog cetak kwitansi.", "error");
+      }
+    }
+
+    function downloadOfficeFile(format, elementId, fileName) {
+      const source = document.getElementById(elementId);
+      if (!source) return showToast("Bagian laporan tidak ditemukan.", "error");
+      const clone = source.cloneNode(true);
+      clone.querySelectorAll(".no-print, .hidden, button, input, select").forEach(el => el.remove());
+      const title = String(fileName || "laporan-thayyiba").replace(/[^a-z0-9_-]/gi, "-");
+      const officeType = format === "excel" ? "application/vnd.ms-excel" : "application/msword";
+      const extension = format === "excel" ? "xls" : "doc";
+      const reportTitle = title.replace(/-/g, " ");
+      const period = getReportPeriodText();
+      const html = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>${esc(reportTitle)}</title><style>
+        @page{size:A4 landscape;margin:12mm}
+        *{box-sizing:border-box}
+        body{font-family:Arial,sans-serif;color:#202923;padding:0;font-size:10pt}
+        .report-heading{text-align:center;border-bottom:2px solid #76131b;padding:0 0 10px;margin-bottom:16px}
+        .report-heading h1{font-size:16pt;margin:0;color:#76131b}
+        .report-heading p{font-size:9pt;margin:4px 0 0;color:#4b5563}
+        h2,h3{color:#76131b;margin-top:12px}
+        table{border-collapse:collapse;width:100%;margin:10px 0;table-layout:auto;font-size:9pt}
+        thead{display:table-header-group}
+        th,td{border:1px solid #cbd5d1;padding:5px 6px;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+        th{background:#edf3ef;font-weight:bold}
+        tr{page-break-inside:avoid}
+        .text-right{text-align:right}.text-center{text-align:center}
+        .font-semibold{font-weight:600}.font-bold{font-weight:700}
+        .whitespace-nowrap{white-space:nowrap}
+        .overflow-hidden,.overflow-x-auto{overflow:visible}
+        .max-w-2xl,.max-w-4xl{max-width:none}
+        #neracaContainer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+        #kyaiCashChart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end}
+        #kyaiCashChart>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+        #kyaiCashChart>div>div{height:80px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid #cbd5d1}
+        .tabular-nums{font-variant-numeric:tabular-nums}
+        @media print{body{padding:0}}
+      </style></head><body><header class="report-heading"><h1>Yayasan Pesantren Thayyiba Fathurrahman</h1><p>${esc(reportTitle)}</p><p>Periode: ${esc(period)} · Dicetak: ${esc(new Date().toLocaleDateString("id-ID"))}</p></header><main>${clone.innerHTML}</main></body></html>`;
+      const blob = new Blob(["\ufeff", html], { type: `${officeType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${title}.${extension}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`File ${format === "excel" ? "Excel" : "Word"} berhasil diunduh`);
+    }
+
+    function updateAccountOptions() {
+      const type = document.getElementById("txType").value;
+      const sel = document.getElementById("txAccount");
+      sel.innerHTML = ACCOUNTS[type].map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+      toggleSppFields();
+    }
+
+    function toggleSppFields() {
+      const acc = document.getElementById("txAccount").value;
+      const isSpp = acc.includes("SPP");
+      const isKafalah = acc.includes("Kafalah");
+      document.getElementById("sppPanel").classList.toggle("hidden", !isSpp);
+      document.getElementById("kafalahPanel").classList.toggle("hidden", !isKafalah);
+      if (isSpp) onSelectSantri();
+      if (isKafalah) populateStaffDropdown();
+    }
+
+    function startKafalahPayment() {
+      document.getElementById("txType").value = "OUT";
+      updateAccountOptions();
+      const kafalahAccount = ACCOUNTS.OUT.find(account => account.includes("Kafalah"));
+      if (!kafalahAccount) return showToast("Pos akun kafalah tidak ditemukan.", "error");
+      document.getElementById("txAccount").value = kafalahAccount;
+      toggleSppFields();
+      document.getElementById("txStaff").focus();
+    }
+
+    function isSantriAktif(s) {
+      return !s.status || s.status === "Aktif";
+    }
+
+    function populateSantriDropdown() {
+      const activeList = state.students.filter(isSantriAktif);
+      const optsHtml = activeList.length
+        ? activeList.map(s => `<option value="${esc(s.nis)}">${esc(s.nis)} — ${esc(s.name)}${s.kelas ? ` (${esc(s.kelas)})` : ""}</option>`).join("")
+        : `<option value="">— Belum ada santri aktif —</option>`;
+
+      ["txSantri", "tbSantri"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const current = sel.value;
+        sel.innerHTML = optsHtml;
+        if (current && activeList.some(s => s.nis === current)) sel.value = current;
+      });
+
+      const filterSel = document.getElementById("tbFilterSantri");
+      if (filterSel) {
+        const curFilter = filterSel.value;
+        filterSel.innerHTML = `<option value="ALL">Semua Santri</option>` +
+          state.students.map(s => `<option value="${esc(s.nis)}">${esc(s.nis)} — ${esc(s.name)}</option>`).join("");
+        if (curFilter && (curFilter === "ALL" || state.students.some(s => s.nis === curFilter))) {
+          filterSel.value = curFilter;
+        }
+      }
+    }
+
+    function populateStaffDropdown() {
+      const select = document.getElementById("txStaff");
+      if (!select) return;
+      const current = select.value;
+      const available = state.staff.filter(staff => staff.status !== "Nonaktif" || staff.id === current);
+      select.innerHTML = `<option value="">— Pilih staf —</option>` +
+        available.map(staff => `<option value="${esc(staff.id)}">${esc(staff.name)} — ${esc(staff.position)}</option>`).join("");
+      if (current && available.some(staff => staff.id === current)) select.value = current;
+      document.getElementById("staffPickerHint").textContent = state.staff.some(staff => staff.status !== "Nonaktif")
+        ? "Nominal default mengikuti data staf dan bisa diubah sebelum disimpan."
+        : "Tambahkan daftar staf aktif melalui tombol Data Ustadz / Guru.";
+    }
+
+    function onSelectStaff() {
+      const staff = state.staff.find(item => item.id === document.getElementById("txStaff").value);
+      document.getElementById("txStaffPosition").value = staff ? staff.position : "";
+      if (staff) {
+        RupiahInput.set("txAmount", Number(staff.monthlyKafalah || 0) || "");
+        onSelectStaffMonth();
+      } else {
+        RupiahInput.set("txAmount", "");
+      }
+    }
+
+    function onSelectStaffMonth() {
+      const staff = state.staff.find(item => item.id === document.getElementById("txStaff").value);
+      if (staff) {
+        document.getElementById("txDesc").value =
+          `Kafalah (${document.getElementById("txStaffMonth").value}) ${staff.name} - ${staff.position}`;
+      }
+    }
+
+    function openStaffModal() {
+      resetStaffForm();
+      renderStaffTable();
+      const modal = document.getElementById("staffModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeStaffModal() {
+      const modal = document.getElementById("staffModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function resetStaffForm() {
+      state.editingStaffId = "";
+      document.getElementById("staffForm").reset();
+      document.getElementById("staffId").value = "";
+      document.getElementById("staffStatus").value = "Aktif";
+      document.getElementById("btnSaveStaff").textContent = "Simpan Data Staf";
+      document.getElementById("btnCancelStaffEdit").classList.add("hidden");
+    }
+
+    function renderStaffTable() {
+      const body = document.getElementById("staffTableBody");
+      const staffList = [...state.staff].sort((a, b) => {
+        if (a.status !== b.status) return a.status === "Nonaktif" ? 1 : -1;
+        return String(a.name).localeCompare(String(b.name), "id");
+      });
+      body.innerHTML = staffList.length ? staffList.map(staff => `
+        <tr class="hover:bg-stone-50/70">
+          <td class="py-2.5 px-3 text-xs font-medium text-stone-800">${esc(staff.name)}</td>
+          <td class="py-2.5 px-3 text-xs text-stone-600">${esc(staff.position)}</td>
+          <td class="py-2.5 px-3 text-right text-xs font-semibold tabular-nums">${fmtRp(staff.monthlyKafalah)}</td>
+          <td class="py-2.5 px-3 text-xs">${esc(staff.status || "Aktif")}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button type="button" onclick="editStaff('${esc(staff.id)}')" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs text-stone-600 hover:bg-stone-50">Edit</button>
+            <button type="button" onclick="deleteStaff('${esc(staff.id)}')" class="ml-1 px-2.5 py-1 rounded-lg border border-rose-200 text-xs text-rose-600 hover:bg-rose-50">Hapus</button>
+          </td>
+        </tr>`).join("") : `<tr><td colspan="5" class="py-8 text-center text-xs text-stone-400">Belum ada data staf. Isi formulir di atas untuk menambahkan.</td></tr>`;
+    }
+
+    function editStaff(id) {
+      const staff = state.staff.find(item => item.id === id);
+      if (!staff) return showToast("Data staf tidak ditemukan.", "error");
+      state.editingStaffId = staff.id;
+      fillStaffForm(staff);
+      document.getElementById("btnSaveStaff").textContent = "Simpan Perubahan";
+      document.getElementById("btnCancelStaffEdit").classList.remove("hidden");
+      document.getElementById("staffName").focus();
+    }
+
+    function fillStaffForm(staff) {
+      document.getElementById("staffId").value = staff.id;
+      document.getElementById("staffName").value = staff.name || "";
+      document.getElementById("staffPosition").value = staff.position || "";
+      RupiahInput.set("staffMonthlyKafalah", Number(staff.monthlyKafalah || 0));
+      document.getElementById("staffStatus").value = staff.status || "Aktif";
+    }
+
+    async function saveStaff(event) {
+      event.preventDefault();
+      const monthlyKafalah = RupiahInput.get("staffMonthlyKafalah");
+      if (!Number.isFinite(monthlyKafalah) || monthlyKafalah < 0) {
+        showToast("Nominal kafalah harus nol atau lebih.", "error");
+        return;
+      }
+
+      const editingId = state.editingStaffId;
+      const existing = state.staff.find(item => item.id === editingId);
+      const previous = existing ? { ...existing } : null;
+      const staff = {
+        id: editingId || `STF-${Date.now()}`,
+        rowNumber: existing ? Number(existing.rowNumber || 0) : 0,
+        name: document.getElementById("staffName").value.trim(),
+        position: document.getElementById("staffPosition").value.trim(),
+        monthlyKafalah,
+        status: document.getElementById("staffStatus").value
+      };
+      if (!staff.name || !staff.position) {
+        showToast("Nama dan jabatan wajib diisi.", "error");
+        return;
+      }
+
+      if (existing) Object.assign(existing, staff);
+      else state.staff.push(staff);
+      localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+      renderStaffTable();
+      populateStaffDropdown();
+      resetStaffForm();
+      showToast(
+        state.scriptUrl ? "Tersimpan di perangkat, sedang menyinkronkan..." : (existing ? "Data staf diperbarui" : "Data staf ditambahkan"),
+        state.scriptUrl ? "info" : "success"
+      );
+
+      if (state.scriptUrl) {
+        postToSheets({ action: "save_staff", ...staff }).then(result => {
+          const saved = state.staff.find(item => item.id === staff.id);
+          if (saved) {
+            saved.rowNumber = Number(result.rowNumber || saved.rowNumber || 0);
+            localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+          }
+          setSyncBadge("Terhubung Sheets", "connected");
+          showToast("Data staf berhasil disinkronkan");
+        }).catch(err => {
+          state.staff = state.staff.filter(item => item.id !== staff.id);
+          if (previous) state.staff.push(previous);
+          localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+          renderStaffTable();
+          populateStaffDropdown();
+          state.editingStaffId = previous ? previous.id : "";
+          fillStaffForm(staff);
+          document.getElementById("btnSaveStaff").textContent = previous ? "Simpan Perubahan" : "Simpan Data Staf";
+          document.getElementById("btnCancelStaffEdit").classList.toggle("hidden", !previous);
+          setSyncBadge("Gagal Sync", "error");
+          showToast(err && err.message ? err.message : "Gagal menyimpan data staf ke Google Sheets", "error");
+        });
+      }
+    }
+
+    async function deleteStaff(id) {
+      const staff = state.staff.find(item => item.id === id);
+      if (!staff || !confirm(`Hapus data ${staff.name}? Riwayat transaksi yang sudah tercatat tetap tersimpan.`)) return;
+      state.staff = state.staff.filter(item => item.id !== id);
+      localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+      renderStaffTable();
+      populateStaffDropdown();
+      if (!state.scriptUrl) {
+        showToast("Data staf dihapus dari perangkat ini.", "info");
+        return;
+      }
+      try {
+        await postToSheets({ action: "delete_staff", id: staff.id, rowNumber: staff.rowNumber || 0 });
+        showToast("Data staf dihapus", "info");
+      } catch (err) {
+        state.staff.push(staff);
+        localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+        renderStaffTable();
+        populateStaffDropdown();
+        showToast(err && err.message ? err.message : "Gagal menghapus data staf", "error");
+      }
+    }
+
+    function onSelectSantri() {
+      const nis = document.getElementById("txSantri").value;
+      const month = document.getElementById("txSppMonth").value;
+      const st = state.students.find(s => s.nis === nis);
+      if (st) {
+        document.getElementById("txDesc").value = `Pembayaran SPP ${month} - ${st.name} (${st.nis})`;
+        RupiahInput.set("txAmount", st.spp ?? 350000);
+      }
+    }
+
+    async function postToSheets(payload) {
+      return ThayyibaAuth.request(state.scriptUrl, payload);
+    }
+
+    async function syncFromSheets() {
+      if (!state.scriptUrl) return openConfigModal();
+      const icon = document.getElementById("refreshIcon");
+      icon.classList.add("animate-spin");
+      setSyncBadge("Menyinkronkan...", "syncing");
+      try {
+        const data = await ThayyibaAuth.request(state.scriptUrl, { action: "sync" });
+        state.students = data.students || [];
+        state.transactions = data.transactions || [];
+        state.savings = data.savings || [];
+        if (Array.isArray(data.staff)) state.staff = data.staff;
+        localStorage.setItem("thayyiba_students", JSON.stringify(state.students));
+        localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+        localStorage.setItem("thayyiba_savings", JSON.stringify(state.savings));
+        localStorage.setItem("thayyiba_staff", JSON.stringify(state.staff));
+        setSyncBadge("Terhubung Sheets", "connected");
+        renderAll();
+        showToast("Data berhasil disinkronkan");
+        return true;
+      } catch (err) {
+        setSyncBadge("Gagal Sync", "error");
+        showToast(err.message || "Gagal menyinkronkan Google Sheets", "error");
+        if (!ThayyibaAuth.isOnlineSession()) logout();
+        return false;
+      } finally {
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    async function handleAddTransaction(e) {
+      e.preventDefault();
+      const type = document.getElementById("txType").value;
+      const account = document.getElementById("txAccount").value;
+      const isSpp = account.includes("SPP");
+      const isKafalah = account.includes("Kafalah");
+      const nis = isSpp ? document.getElementById("txSantri").value : "";
+      const st = state.students.find(s => s.nis === nis);
+      const staffId = isKafalah ? document.getElementById("txStaff").value : "";
+      const staff = state.staff.find(item => item.id === staffId);
+      const currentTx = state.editingTxId ? state.transactions.find(t => t.id === state.editingTxId) : null;
+      const currentStaffExists = currentTx && state.staff.some(item => item.id === currentTx.staffId);
+      const isLegacyKafalah = Boolean(
+        isKafalah &&
+        currentTx &&
+        String(currentTx.account || "").includes("Kafalah") &&
+        (!currentTx.staffId || !currentStaffExists)
+      );
+      const staffMonth = isKafalah && staff ? document.getElementById("txStaffMonth").value : "";
+      const amount = RupiahInput.get("txAmount");
+      const date = document.getElementById("txDate").value;
+
+      if (!date) {
+        showToast("Tanggal transaksi wajib diisi", "error");
+        return;
+      }
+      if (!(amount > 0)) {
+        showToast("Nominal transaksi harus lebih dari 0", "error");
+        document.getElementById("txAmount").focus();
+        return;
+      }
+      if (isSpp && !nis) {
+        showToast("Pilih santri untuk transaksi SPP", "error");
+        document.getElementById("txSantri").focus();
+        return;
+      }
+      if (isKafalah && !staff && !isLegacyKafalah) {
+        showToast("Pilih staf untuk transaksi kafalah", "error");
+        document.getElementById("txStaff").focus();
+        return;
+      }
+
+      const payload = {
+        action: state.editingTxId ? "update_transaction" : "add_transaction",
+        id: state.editingTxId,
+        rowNumber: state.editingTxRowNumber || 0,
+        date,
+        unit: document.getElementById("txUnit").value,
+        type,
+        account,
+        nis,
+        studentName: st ? st.name : "",
+        sppMonth: isSpp ? document.getElementById("txSppMonth").value : "",
+        staffId,
+        staffName: staff ? staff.name : "",
+        staffPosition: staff ? staff.position : "",
+        staffMonth,
+        desc: document.getElementById("txDesc").value,
+        method: document.getElementById("txMethod").value,
+        amount
+      };
+
+      const btn = document.getElementById("btnSubmit");
+      const wasEditing = Boolean(state.editingTxId);
+      const previousTransaction = wasEditing
+        ? state.transactions.find(t => t.id === state.editingTxId)
+        : null;
+      const previousTx = previousTransaction ? { ...previousTransaction } : null;
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        if (state.scriptUrl) {
+          if (state.editingTxId) {
+            const tx = state.transactions.find(t => t.id === state.editingTxId);
+            if (!tx) throw new Error("Transaksi tidak ditemukan.");
+            Object.assign(tx, {
+              date: payload.date,
+              unit: payload.unit,
+              type: payload.type,
+              account: payload.account,
+              nis: payload.nis,
+              studentName: payload.studentName,
+              sppMonth: payload.sppMonth,
+              staffId: payload.staffId,
+              staffName: payload.staffName,
+              staffPosition: payload.staffPosition,
+              staffMonth: payload.staffMonth,
+              desc: payload.desc,
+              method: payload.method,
+              amount: payload.amount
+            });
+          } else {
+            payload.id = "LOC-" + Date.now();
+            state.transactions.push(payload);
+          }
+          localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+          renderAll();
+          showToast("Tersimpan di perangkat, sedang menyinkronkan...", "info");
+
+          state.editingTxId = "";
+          state.editingTxRowNumber = 0;
+          closeTransactionEditModal();
+          document.getElementById("txDesc").value = "";
+          RupiahInput.set("txAmount", "");
+          document.getElementById("txStaff").value = "";
+          document.getElementById("txStaffPosition").value = "";
+
+          postToSheets(payload).then(result => {
+            const receiptTransaction = {
+              ...payload,
+              id: result.id || payload.id,
+              rowNumber: Number(result.rowNumber || payload.rowNumber || 0)
+            };
+            if (result.id) {
+              const tx = state.transactions.find(t => t.id === payload.id);
+              if (tx) {
+                tx.id = result.id;
+                tx.rowNumber = Number(result.rowNumber || 0);
+                localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+                renderAll();
+              }
+            }
+            if (!wasEditing) clearTransactionDraft();
+            setSyncBadge("Terhubung Sheets", "connected");
+            showToast(wasEditing ? "Perubahan transaksi berhasil disinkronkan" : "Transaksi berhasil disinkronkan");
+            showSaveSuccess(btn);
+            if (receiptTransaction.type === "IN" && String(receiptTransaction.account || "").includes("SPP")) {
+              printTransactionReceipt(receiptTransaction);
+            }
+          }).catch(err => {
+            if (wasEditing && previousTx) {
+              const index = state.transactions.findIndex(t => t.id === previousTx.id);
+              if (index >= 0) state.transactions[index] = previousTx;
+            } else {
+              state.transactions = state.transactions.filter(t => t.id !== payload.id);
+            }
+            localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+            renderAll();
+            state.editingTxId = wasEditing && previousTx ? previousTx.id : "";
+            state.editingTxRowNumber = wasEditing && previousTx ? Number(previousTx.rowNumber || payload.rowNumber || 0) : 0;
+            fillTransactionForm(payload);
+            if (wasEditing && previousTx) {
+              document.getElementById("btnSubmit").innerHTML = "Simpan Perubahan";
+              openTransactionEditModal();
+            }
+            setSyncBadge("Gagal Sync", "error");
+            document.getElementById("txAmount").focus({ preventScroll: true });
+            showToast((err && err.message ? err.message : "Gagal menyimpan ke Google Sheets") + " — data dikembalikan ke form.", "error");
+          });
+        } else {
+          if (state.editingTxId) {
+            const tx = state.transactions.find(t => t.id === state.editingTxId);
+            if (!tx) throw new Error("Transaksi tidak ditemukan.");
+            Object.assign(tx, {
+              date: payload.date,
+              unit: payload.unit,
+              type: payload.type,
+              account: payload.account,
+              nis: payload.nis,
+              studentName: payload.studentName,
+              sppMonth: payload.sppMonth,
+              staffId: payload.staffId,
+              staffName: payload.staffName,
+              staffPosition: payload.staffPosition,
+              staffMonth: payload.staffMonth,
+              desc: payload.desc,
+              method: payload.method,
+              amount: payload.amount
+            });
+          } else {
+            payload.id = "LOC-" + Date.now();
+            state.transactions.push(payload);
+          }
+          localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+          renderAll();
+          showToast(state.editingTxId ? "Perubahan transaksi tersimpan" : "Transaksi tersimpan di mode lokal");
+          if (!wasEditing) clearTransactionDraft();
+          showSaveSuccess(btn);
+          if (payload.type === "IN" && String(payload.account || "").includes("SPP")) {
+            printTransactionReceipt(payload);
+          }
+          state.editingTxId = "";
+          state.editingTxRowNumber = 0;
+          closeTransactionEditModal();
+          document.getElementById("txStaff").value = "";
+          document.getElementById("txStaffPosition").value = "";
+        }
+        state.editingTxRowNumber = 0;
+        btn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg> Simpan Transaksi';
+        document.getElementById("txDesc").value = "";
+        RupiahInput.set("txAmount", "");
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Gagal menyimpan transaksi", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = state.editingTxId ? "Simpan Perubahan" : '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg> Simpan Transaksi';
+      }
+    }
+
+    function fillTransactionForm(tx) {
+      document.getElementById("txDate").value = tx.date || "";
+      document.getElementById("txUnit").value = tx.unit || "Sekretariat";
+      document.getElementById("txType").value = tx.type || "IN";
+      updateAccountOptions();
+      document.getElementById("txAccount").value = tx.account || "";
+      toggleSppFields();
+      document.getElementById("txSantri").value = tx.nis || "";
+      if (tx.sppMonth) document.getElementById("txSppMonth").value = tx.sppMonth;
+      populateStaffDropdown();
+      document.getElementById("txStaff").value = tx.staffId || "";
+      const staffDetails = getTransactionStaffDetails(tx);
+      if (staffDetails.month && MONTHS.includes(staffDetails.month)) {
+        document.getElementById("txStaffMonth").value = staffDetails.month;
+      }
+      if (tx.staffId) onSelectStaff();
+      document.getElementById("txStaffPosition").value = tx.staffPosition || (state.staff.find(item => item.id === tx.staffId) || {}).position || "";
+      document.getElementById("txDesc").value = tx.desc || "";
+      document.getElementById("txMethod").value = tx.method || "Tunai";
+      RupiahInput.set("txAmount", tx.amount || "");
+    }
+
+    function updateTransactionDraftControls() {
+      const restoreButton = document.getElementById("btnRestoreTxDraft");
+      if (!restoreButton) return;
+      try {
+        restoreButton.disabled = !sessionStorage.getItem("thayyiba_tx_draft");
+      } catch (error) {
+        restoreButton.disabled = true;
+      }
+    }
+
+    function saveTransactionDraft() {
+      if (state.role !== "bendahara") return showToast("Hanya Bendahara yang dapat menyimpan draft.", "error");
+      if (state.editingTxId) return showToast("Selesaikan atau batalkan edit sebelum menyimpan draft baru.", "error");
+      const draft = {
+        date: document.getElementById("txDate").value,
+        unit: document.getElementById("txUnit").value,
+        type: document.getElementById("txType").value,
+        account: document.getElementById("txAccount").value,
+        nis: document.getElementById("txSantri").value,
+        sppMonth: document.getElementById("txSppMonth").value,
+        staffId: document.getElementById("txStaff").value,
+        staffMonth: document.getElementById("txStaffMonth").value,
+        staffPosition: document.getElementById("txStaffPosition").value,
+        desc: document.getElementById("txDesc").value,
+        method: document.getElementById("txMethod").value,
+        amount: RupiahInput.get("txAmount")
+      };
+      try {
+        sessionStorage.setItem("thayyiba_tx_draft", JSON.stringify(draft));
+        updateTransactionDraftControls();
+        showToast("Draft tersimpan sementara di tab ini.", "info");
+      } catch (error) {
+        showToast("Draft tidak dapat disimpan di penyimpanan sesi browser.", "error");
+      }
+    }
+
+    function restoreTransactionDraft() {
+      if (state.role !== "bendahara") return showToast("Hanya Bendahara yang dapat memulihkan draft.", "error");
+      if (state.editingTxId) return showToast("Batalkan edit sebelum memulihkan draft.", "error");
+      let draft;
+      try {
+        const saved = sessionStorage.getItem("thayyiba_tx_draft");
+        if (!saved) return showToast("Belum ada draft transaksi.", "error");
+        draft = JSON.parse(saved);
+      } catch (error) {
+        showToast("Draft tidak dapat dibaca. Hapus draft lama dan coba lagi.", "error");
+        return;
+      }
+      if (!draft || (draft.type !== "IN" && draft.type !== "OUT") || typeof draft.amount !== "number") {
+        showToast("Isi draft tidak valid; draft tidak dipulihkan.", "error");
+        return;
+      }
+      fillTransactionForm(draft);
+      showToast("Draft transaksi berhasil dipulihkan.", "info");
+    }
+
+    function clearTransactionDraft() {
+      try {
+        sessionStorage.removeItem("thayyiba_tx_draft");
+        updateTransactionDraftControls();
+      } catch (error) {
+        showToast("Transaksi tersimpan, tetapi draft lokal tidak dapat dihapus.", "error");
+      }
+    }
+
+    function showSaveSuccess(button) {
+      button.classList.remove("save-success");
+      void button.offsetWidth;
+      button.classList.add("save-success");
+      setTimeout(() => button.classList.remove("save-success"), 700);
+    }
+
+    function editTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return showToast("Transaksi tidak ditemukan.", "error");
+      state.editingTxId = tx.id;
+      state.editingTxRowNumber = Number(tx.rowNumber || 0);
+      fillTransactionForm(tx);
+      document.getElementById("btnSubmit").innerHTML = "Simpan Perubahan";
+      openTransactionEditModal();
+      document.getElementById("txAmount").focus({ preventScroll: true });
+    }
+
+    function openTransactionEditModal() {
+      const panel = document.getElementById("bendaharaPanel");
+      if (transactionEditPortal) return;
+
+      transactionEditPortal = {
+        parent: panel.parentNode,
+        nextSibling: panel.nextSibling,
+        bodyOverflow: document.body.style.overflow,
+        returnFocus: document.activeElement
+      };
+      document.body.style.overflow = "hidden";
+      panel.classList.add("tx-edit-panel");
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+      panel.setAttribute("aria-labelledby", "txEditTitle");
+      const title = panel.querySelector("h2");
+      if (title) {
+        title.id = "txEditTitle";
+        title.textContent = "Edit Transaksi";
+      }
+      document.getElementById("btnCancelEdit").classList.remove("hidden");
+      document.getElementById("btnSaveTxDraft").classList.add("hidden");
+      document.getElementById("btnRestoreTxDraft").classList.add("hidden");
+      const backdrop = document.createElement("div");
+      backdrop.id = "txEditBackdrop";
+      backdrop.className = "tx-edit-backdrop";
+      backdrop.addEventListener("click", cancelTransactionEdit);
+      document.body.appendChild(backdrop);
+      document.body.appendChild(panel);
+      document.addEventListener("keydown", handleTransactionEditKeydown);
+    }
+
+    function closeTransactionEditModal() {
+      const panel = document.getElementById("bendaharaPanel");
+      const portal = transactionEditPortal;
+      if (portal && portal.parent) {
+        portal.parent.insertBefore(panel, portal.nextSibling);
+        document.body.style.overflow = portal.bodyOverflow;
+        if (portal.returnFocus && portal.returnFocus.isConnected) portal.returnFocus.focus({ preventScroll: true });
+      }
+      transactionEditPortal = null;
+      panel.classList.remove("tx-edit-panel");
+      panel.removeAttribute("role");
+      panel.removeAttribute("aria-modal");
+      panel.removeAttribute("aria-labelledby");
+      const title = panel.querySelector("h2");
+      if (title) title.textContent = "Catat Transaksi Kas & SPP";
+      document.getElementById("btnCancelEdit").classList.add("hidden");
+      document.getElementById("btnSaveTxDraft").classList.remove("hidden");
+      document.getElementById("btnRestoreTxDraft").classList.remove("hidden");
+      const backdrop = document.getElementById("txEditBackdrop");
+      if (backdrop) backdrop.remove();
+      document.removeEventListener("keydown", handleTransactionEditKeydown);
+      document.getElementById("btnSubmit").innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg> Simpan Transaksi';
+    }
+
+    function handleTransactionEditKeydown(event) {
+      if (event.key === "Escape") cancelTransactionEdit();
+    }
+
+    function cancelTransactionEdit() {
+      state.editingTxId = "";
+      state.editingTxRowNumber = 0;
+      closeTransactionEditModal();
+      document.getElementById("txDesc").value = "";
+      RupiahInput.set("txAmount", "");
+      document.getElementById("txStaff").value = "";
+      document.getElementById("txStaffPosition").value = "";
+    }
+
+    async function deleteTx(rowNumber, id) {
+      if (!confirm("Hapus transaksi ini?")) return;
+      try {
+        if (state.scriptUrl && (rowNumber || id)) {
+          await postToSheets({ action: "delete_transaction", rowNumber, id });
+          await syncFromSheets();
+        } else {
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+          renderAll();
+          showToast("Transaksi dihapus", "info");
+        }
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Gagal menghapus transaksi", "error");
+      }
+    }
+
+    /* ==================== TABUNGAN SANTRI ==================== */
+
+    function buildSavingSummary() {
+      const byStudent = new Map();
+      let totalBalance = 0;
+      state.savings.forEach(saving => {
+        const totals = byStudent.get(saving.nis) || { deposits: 0, withdrawals: 0 };
+        const amount = Number(saving.amount || 0);
+        if (saving.type === "DEPOSIT") totals.deposits += amount;
+        else totals.withdrawals += amount;
+        byStudent.set(saving.nis, totals);
+        totalBalance += saving.type === "DEPOSIT" ? amount : -amount;
+      });
+      return { byStudent, totalBalance };
+    }
+
+    function switchSavingSubView(view) {
+      state.savingSubView = view;
+      const isRekap = view === "rekap";
+      document.getElementById("tbSubView-rekap").classList.toggle("hidden", !isRekap);
+      document.getElementById("tbSubView-mutasi").classList.toggle("hidden", isRekap);
+      document.getElementById("tbSubBtn-rekap").className = isRekap
+        ? "px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition"
+        : "px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition";
+      document.getElementById("tbSubBtn-mutasi").className = !isRekap
+        ? "px-3 py-1.5 rounded-lg bg-white text-brand-900 shadow-sm transition"
+        : "px-3 py-1.5 rounded-lg text-stone-500 hover:text-brand-900 transition";
+    }
+
+    function quickSavingAction(nis, type) {
+      if (state.role !== "bendahara") return;
+      const params = new URLSearchParams({ nis, type });
+      window.location.href = `tabungan.html?${params.toString()}`;
+    }
+
+    function renderSavings(savingSummary) {
+      const summary = savingSummary || buildSavingSummary();
+      const q = document.getElementById("filterSearch").value.toLowerCase();
+      const yr = document.getElementById("filterYear").value;
+      const month = document.getElementById("filterMonth").value;
+      const filterNis = document.getElementById("tbFilterSantri").value;
+
+      const filteredHistory = state.savings.filter(s => {
+        if (yr !== "ALL" && !String(s.date).startsWith(yr)) return false;
+        if (month !== "ALL" && String(s.date).slice(5, 7) !== month) return false;
+        if (filterNis !== "ALL" && s.nis !== filterNis) return false;
+        if (q && !(`${s.nis} ${s.studentName} ${s.desc}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const totalDep = filteredHistory.filter(r => r.type === "DEPOSIT").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalWd = filteredHistory.filter(r => r.type === "WITHDRAW").reduce((a, b) => a + Number(b.amount || 0), 0);
+      const overallBalance = summary.totalBalance;
+
+      const saversWithPositiveBal = state.students.filter(s => {
+        const totals = summary.byStudent.get(s.nis);
+        return totals && totals.deposits - totals.withdrawals > 0;
+      }).length;
+      document.getElementById("tbTotalBalance").textContent = fmtRp(overallBalance);
+      document.getElementById("tbActiveSavers").textContent = `${saversWithPositiveBal} santri memiliki saldo aktif`;
+      document.getElementById("tbTotalDeposit").textContent = fmtRp(totalDep);
+      document.getElementById("tbTotalWithdraw").textContent = fmtRp(totalWd);
+
+      // Tabel Rekap Saldo per Santri (seluruh akumulasi saldo riil)
+      const rekapRows = state.students.filter(s => {
+        if (filterNis !== "ALL" && s.nis !== filterNis) return false;
+        if (q && !(`${s.nis} ${s.name} ${s.kelas}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const summaryBody = document.getElementById("savingSummaryBody");
+      if (!rekapRows.length) {
+        summaryBody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-xs text-stone-400">Belum ada data santri yang cocok.</td></tr>`;
+      } else {
+        summaryBody.innerHTML = rekapRows.map(s => {
+          const totals = summary.byStudent.get(s.nis) || { deposits: 0, withdrawals: 0 };
+          const dep = totals.deposits;
+          const wd = totals.withdrawals;
+          const bal = dep - wd;
+
+          const actCell = state.role === "bendahara" && isSantriAktif(s)
+            ? `<div class="inline-flex items-center gap-2">
+                <button type="button" onclick="quickSavingAction('${esc(s.nis)}', 'DEPOSIT')" class="text-xs font-medium text-emerald-700 hover:underline">+ Setor</button>
+                <button type="button" onclick="quickSavingAction('${esc(s.nis)}', 'WITHDRAW')" class="text-xs font-medium text-rose-600 hover:underline">- Tarik</button>
+              </div>`
+            : `<span class="text-[11px] text-stone-300">${isSantriAktif(s) ? "Pantau" : esc(s.status || "Non-Aktif")}</span>`;
+
+          return `<tr class="hover:bg-stone-50/70 transition-colors">
+            <td class="py-3 px-3 font-mono text-xs text-stone-500 whitespace-nowrap">${esc(s.nis)}</td>
+            <td class="py-3 px-3 font-medium text-brand-900 whitespace-nowrap">${esc(s.name)}</td>
+            <td class="py-3 px-3 text-xs text-stone-500 whitespace-nowrap">${esc(s.kelas || "—")}</td>
+            <td class="py-3 px-3 text-right text-xs text-emerald-700 tabular-nums whitespace-nowrap">${fmtRp(dep)}</td>
+            <td class="py-3 px-3 text-right text-xs text-rose-600 tabular-nums whitespace-nowrap">${fmtRp(wd)}</td>
+            <td class="py-3 px-3 text-right text-xs font-semibold ${bal > 0 ? "text-sky-800" : "text-stone-400"} tabular-nums whitespace-nowrap">${fmtRp(bal)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap no-print">${actCell}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      // Tabel Riwayat Mutasi
+      const historyBody = document.getElementById("savingHistoryBody");
+      const sortedMut = [...filteredHistory].reverse();
+      if (!sortedMut.length) {
+        historyBody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-xs text-stone-400">Belum ada riwayat mutasi tabungan pada periode/filter ini.</td></tr>`;
+      } else {
+        historyBody.innerHTML = sortedMut.map(r => {
+          const isDep = r.type === "DEPOSIT";
+          const act = state.role === "bendahara"
+            ? `<a href="tabungan.html?tab=mutasi" class="text-xs font-medium text-brand-700 hover:underline">Kelola</a>`
+            : `<span class="text-[11px] text-stone-300">Pantau</span>`;
+          return `<tr class="hover:bg-stone-50/70 transition-colors">
+            <td class="py-3 px-3 text-xs text-stone-600 tabular-nums whitespace-nowrap">${esc(r.date)}</td>
+            <td class="py-3 px-3 font-mono text-xs text-stone-500 whitespace-nowrap">${esc(r.nis)}</td>
+            <td class="py-3 px-3 text-xs font-medium text-brand-900 whitespace-nowrap">${esc(r.studentName || r.nis)}</td>
+            <td class="py-3 px-3 text-xs whitespace-nowrap"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${isDep ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70" : "bg-rose-50 text-rose-700 border border-rose-200/70"}">${isDep ? "Setoran" : "Penarikan"}</span></td>
+            <td class="py-3 px-3 text-xs text-stone-700">${esc(r.desc)}</td>
+            <td class="py-3 px-3 text-xs text-stone-500 whitespace-nowrap">${esc(r.method)}</td>
+            <td class="py-3 px-3 text-right text-xs font-semibold tabular-nums whitespace-nowrap ${isDep ? "text-emerald-700" : "text-rose-600"}">${isDep ? "+" : "-"}${fmtRp(r.amount)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap no-print">${act}</td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    function getTransactionStaffDetails(tx) {
+      if (tx.staffName) {
+        return {
+          name: tx.staffName,
+          position: tx.staffPosition || "",
+          month: tx.staffMonth || ""
+        };
+      }
+      const legacy = String(tx.desc || "").match(/^Kafalah\s*\(([^)]+)\)\s*(.*)$/i);
+      return legacy
+        ? { name: legacy[2].trim(), position: "", month: legacy[1].trim() }
+        : { name: "", position: "", month: "" };
+    }
+
+    function getTransactionFilterMonth(tx) {
+      if (String(tx.account || "").includes("Kafalah")) {
+        const monthName = getTransactionStaffDetails(tx).month;
+        const monthIndex = MONTHS.indexOf(monthName);
+        if (monthIndex >= 0) return String(monthIndex + 1).padStart(2, "0");
+      }
+      return String(tx.date || "").slice(5, 7);
+    }
+
+    function getSppMonth(tx) {
+      return ThayyibaSpp.getMonth(tx, MONTHS);
+    }
+
+    function isSppPayment(tx) {
+      return ThayyibaSpp.isPayment(tx);
+    }
+
+    function getFilteredTx() {
+      const yr = document.getElementById("filterYear").value;
+      const month = document.getElementById("filterMonth").value;
+      const unit = document.getElementById("filterUnit").value;
+      const q = document.getElementById("filterSearch").value.toLowerCase();
+      return state.transactions.filter(t => {
+        if (yr !== "ALL" && !String(t.date).startsWith(yr)) return false;
+        if (month !== "ALL" && getTransactionFilterMonth(t) !== month) return false;
+        if (unit !== "ALL" && t.unit !== unit) return false;
+        if (q && !(`${t.desc} ${t.studentName} ${t.nis} ${t.staffName} ${t.staffPosition}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+
+    function getTransactionSelectionKey(tx) {
+      return tx.id ? `id:${tx.id}` : Number(tx.rowNumber) >= 2 ? `row:${Number(tx.rowNumber)}` : "";
+    }
+
+    function applyTransactionFilters() {
+      state.selectedTransactionIds.clear();
+      renderAll();
+    }
+
+    function toggleTransactionSelection(input) {
+      if (state.role !== "bendahara") return;
+      const key = input.dataset.selectionKey;
+      if (!key) return;
+      if (input.checked) state.selectedTransactionIds.add(key);
+      else state.selectedTransactionIds.delete(key);
+      updateTransactionSelectionUI();
+    }
+
+    function toggleSelectAllTransactions(checked) {
+      if (state.role !== "bendahara") return;
+      getFilteredTx().forEach(tx => {
+        const key = getTransactionSelectionKey(tx);
+        if (!key) return;
+        if (checked) state.selectedTransactionIds.add(key);
+        else state.selectedTransactionIds.delete(key);
+      });
+      updateTransactionSelectionUI();
+    }
+
+    function clearTransactionSelection() {
+      state.selectedTransactionIds.clear();
+      updateTransactionSelectionUI();
+    }
+
+    function updateTransactionSelectionUI() {
+      const header = document.getElementById("transactionSelectHeader");
+      const selectAll = document.getElementById("selectAllTransactions");
+      const actions = document.getElementById("bulkTransactionActions");
+      const availableKeys = new Set(state.transactions.map(getTransactionSelectionKey).filter(Boolean));
+      state.selectedTransactionIds.forEach(key => {
+        if (!availableKeys.has(key)) state.selectedTransactionIds.delete(key);
+      });
+      const filtered = getFilteredTx();
+      const visibleKeys = filtered.map(getTransactionSelectionKey).filter(Boolean);
+      const selectedCount = visibleKeys.filter(key => state.selectedTransactionIds.has(key)).length;
+      if (header) header.classList.toggle("hidden", state.role !== "bendahara");
+      if (selectAll) {
+        selectAll.checked = visibleKeys.length > 0 && selectedCount === visibleKeys.length;
+        selectAll.indeterminate = selectedCount > 0 && selectedCount < visibleKeys.length;
+      }
+      if (actions) {
+        actions.classList.toggle("hidden", state.role !== "bendahara" || selectedCount === 0);
+        actions.classList.toggle("flex", state.role === "bendahara" && selectedCount > 0);
+      }
+      const countLabel = document.getElementById("selectedTransactionCount");
+      if (countLabel) countLabel.textContent = `${selectedCount} transaksi dipilih`;
+      document.querySelectorAll(".tx-select-checkbox").forEach(input => {
+        input.checked = state.selectedTransactionIds.has(input.dataset.selectionKey);
+      });
+    }
+
+    async function deleteSelectedTransactions() {
+      if (state.role !== "bendahara") return;
+      const selected = getFilteredTx().filter(tx => state.selectedTransactionIds.has(getTransactionSelectionKey(tx)));
+      if (!selected.length) return showToast("Pilih transaksi yang ingin dihapus.", "info");
+      if (!confirm(`Hapus ${selected.length} transaksi yang dipilih? Tindakan ini tidak dapat dibatalkan.`)) return;
+
+      const button = document.getElementById("btnDeleteSelectedTransactions");
+      button.disabled = true;
+      button.textContent = "Menghapus...";
+      try {
+        if (state.scriptUrl) {
+          await postToSheets({
+            action: "delete_transactions",
+            transactions: selected.map(tx => ({
+              id: tx.id || "",
+              rowNumber: Number(tx.rowNumber || 0)
+            }))
+          });
+        }
+
+        const selectedKeys = new Set(selected.map(getTransactionSelectionKey));
+        state.transactions = state.transactions.filter(tx => !selectedKeys.has(getTransactionSelectionKey(tx)));
+        state.selectedTransactionIds.clear();
+        localStorage.setItem("thayyiba_tx", JSON.stringify(state.transactions));
+        renderAll();
+
+        if (state.scriptUrl) {
+          const synced = await syncFromSheets();
+          if (!synced) {
+            showToast(`${selected.length} transaksi dihapus di Sheets; daftar lokal sudah diperbarui.`, "info");
+            return;
+          }
+        }
+        showToast(`${selected.length} transaksi berhasil dihapus.`);
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Gagal menghapus transaksi terpilih.", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Hapus pilihan";
+      }
+    }
+
+    function renderAll() {
+      populateSantriDropdown();
+      populateStaffDropdown();
+      const txs = getFilteredTx();
+      let totalIn = 0, totalOut = 0, inCount = 0, outCount = 0, running = 0;
+
+      const tbody = document.getElementById("kasTableBody");
+      if (!txs.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${state.role === "bendahara" ? 11 : 10}" class="py-14 px-4 text-center">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-stone-100 text-stone-400 mb-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h6"/></svg>
+              </div>
+              <div class="text-sm font-medium text-stone-600">Belum ada transaksi</div>
+              <div class="text-xs text-stone-400 mt-1">Catat transaksi baru atau ubah filter periode di atas.</div>
+            </td>
+          </tr>`;
+      } else {
+        tbody.innerHTML = txs.map(t => {
+          const inAmt = t.type === "IN" ? Number(t.amount) : 0;
+          const outAmt = t.type === "OUT" ? Number(t.amount) : 0;
+          if (inAmt) inCount++;
+          if (outAmt) outCount++;
+          totalIn += inAmt;
+          totalOut += outAmt;
+          running += (inAmt - outAmt);
+
+          const staffDetails = getTransactionStaffDetails(t);
+          const partyInfo = t.nis
+            ? `<div class="font-medium text-brand-900 whitespace-nowrap">${esc(t.studentName || t.nis)}</div><div class="text-[11px] text-stone-400">${esc(t.sppMonth)}</div>`
+            : String(t.account || "").includes("Kafalah") && staffDetails.name
+              ? `<div class="font-medium text-brand-900">${esc(staffDetails.name)}</div><div class="text-[11px] text-stone-400">${esc([staffDetails.position, staffDetails.month].filter(Boolean).join(" · "))}</div>`
+              : `<span class="text-stone-300">—</span>`;
+
+          const receiptAction = t.type === "IN" && String(t.account || "").includes("SPP")
+            ? `<button type="button" onclick="printTransactionReceipt('${esc(t.id)}', ${Number(t.rowNumber) || 0})" class="px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 text-xs font-medium text-brand-800 hover:bg-brand-100 transition">Kwitansi</button>`
+            : "";
+          const actionCell = state.role === "bendahara"
+            ? `<td class="py-3 px-3 text-center no-print"><div class="inline-flex items-center gap-1.5">${receiptAction}<button type="button" onclick="editTx('${esc(t.id)}')" class="px-2.5 py-1 rounded-lg border border-stone-200 bg-white text-xs font-medium text-stone-600 hover:border-brand-300 hover:text-brand-900 transition">Edit</button><button type="button" onclick="deleteTx(${Number(t.rowNumber) || 0}, '${esc(t.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-xs font-medium text-rose-600 hover:bg-rose-100 transition">Hapus</button></div></td>`
+            : `<td class="py-3 px-3 text-center text-[11px] text-stone-300 no-print">Pantau</td>`;
+          const selectionKey = getTransactionSelectionKey(t);
+          const selectionCell = state.role === "bendahara"
+            ? `<td class="py-3 px-3 text-center no-print"><input type="checkbox" class="tx-select-checkbox h-4 w-4 rounded border-stone-300 text-brand-700 focus:ring-brand-600" data-selection-key="${esc(selectionKey)}" aria-label="Pilih transaksi ${esc(t.date)} ${esc(t.desc)}" onchange="toggleTransactionSelection(this)" ${selectionKey ? "" : "disabled"} /></td>`
+            : "";
+
+          const cleanAccount = String(t.account || "").replace(/\s*\([^)]*\)\s*$/, "");
+
+          return `
+            <tr class="hover:bg-stone-50/70 transition-colors">
+              ${selectionCell}
+              <td class="py-3 px-3 whitespace-nowrap text-xs text-stone-600 tabular-nums">${esc(t.date)}</td>
+              <td class="py-3 px-3 whitespace-nowrap"><span class="inline-block text-[11px] font-medium text-stone-600 bg-stone-100/90 px-2 py-0.5 rounded-md">${esc(t.unit)}</span></td>
+              <td class="py-3 px-3 text-xs text-stone-700">${esc(cleanAccount)}</td>
+              <td class="py-3 px-3 text-xs">${partyInfo}</td>
+              <td class="py-3 px-3 text-xs text-stone-800">${esc(t.desc)}</td>
+              <td class="py-3 px-3 text-xs text-stone-500 whitespace-nowrap">${esc(t.method)}</td>
+              <td class="py-3 px-3 text-right text-xs font-semibold text-emerald-700 tabular-nums whitespace-nowrap">${inAmt ? fmtRp(inAmt) : '<span class="text-stone-300 font-normal">—</span>'}</td>
+              <td class="py-3 px-3 text-right text-xs font-semibold text-rose-600 tabular-nums whitespace-nowrap">${outAmt ? fmtRp(outAmt) : '<span class="text-stone-300 font-normal">—</span>'}</td>
+              <td class="py-3 px-3 text-right text-xs font-semibold text-stone-900 tabular-nums whitespace-nowrap">${fmtRp(running)}</td>
+              ${actionCell}
+            </tr>`;
+        }).join("");
+      }
+      updateTransactionSelectionUI();
+
+      let totalArrears = 0;
+      const activeStudents = state.students.filter(isSantriAktif);
+      const arrearsYear = document.getElementById("filterYear").value;
+      const arrearsMonth = document.getElementById("filterMonth").value;
+      const arrearsUnit = document.getElementById("filterUnit").value;
+      const sppTransactions = state.transactions.filter(t => {
+        if (!isSppPayment(t)) return false;
+        if (arrearsYear !== "ALL" && !String(t.date || "").startsWith(arrearsYear)) return false;
+        if (arrearsMonth !== "ALL" && getSppMonth(t) !== MONTHS[Number(arrearsMonth) - 1]) return false;
+        if (arrearsUnit !== "ALL" && t.unit !== arrearsUnit) return false;
+        return true;
+      });
+      const reportYears = ThayyibaSpp.years(
+        arrearsYear,
+        state.transactions.filter(isSppPayment),
+        String(new Date().getFullYear())
+      );
+      const monthlySppByStudent = new Map();
+      sppTransactions.forEach(t => {
+        const month = getSppMonth(t);
+        if (!month) return;
+        const year = String(t.date || "").slice(0, 4);
+        if (!/^\d{4}$/.test(year)) return;
+        const yearly = monthlySppByStudent.get(t.nis) || {};
+        const monthly = yearly[year] || {};
+        monthly[month] = (monthly[month] || 0) + Number(t.amount || 0);
+        yearly[year] = monthly;
+        monthlySppByStudent.set(t.nis, yearly);
+      });
+      activeStudents.forEach(s => {
+        const tariff = Number(s.spp ?? 350000);
+        const monthly = monthlySppByStudent.get(s.nis) || {};
+        const months = arrearsMonth === "ALL" ? MONTHS : [MONTHS[Number(arrearsMonth) - 1]].filter(Boolean);
+        totalArrears += ThayyibaSpp.summarizeByYear(monthly, tariff, months, reportYears).arrears;
+      });
+
+      const savingSummary = buildSavingSummary();
+      const totalSavings = savingSummary.totalBalance;
+      const activeSaversCount = state.students.filter(s => {
+        const totals = savingSummary.byStudent.get(s.nis);
+        return totals && totals.deposits - totals.withdrawals > 0;
+      }).length;
+
+      document.getElementById("kpiIn").textContent = fmtRp(totalIn);
+      document.getElementById("kpiInSub").textContent = inCount ? `${inCount} transaksi masuk` : "Belum ada pemasukan";
+      document.getElementById("kpiOut").textContent = fmtRp(totalOut);
+      document.getElementById("kpiOutSub").textContent = outCount ? `${outCount} transaksi keluar` : "Belum ada pengeluaran";
+      const cashBalance = totalIn - totalOut;
+      document.getElementById("kpiBalance").textContent = fmtRp(cashBalance);
+      const balanceCard = document.getElementById("kpiBalance").parentElement;
+      if (balanceCard) {
+        balanceCard.classList.toggle("bg-rose-800", cashBalance < 0);
+        balanceCard.classList.toggle("border-rose-900", cashBalance < 0);
+        balanceCard.classList.toggle("bg-brand-800", cashBalance >= 0);
+        balanceCard.classList.toggle("border-brand-900", cashBalance >= 0);
+      }
+      document.getElementById("kpiArrears").textContent = fmtRp(totalArrears);
+      document.getElementById("kpiArrearsSub").textContent = activeStudents.length ? `Dari ${activeStudents.length} santri aktif` : "Belum ada santri terdaftar";
+      document.getElementById("kpiSavings").textContent = fmtRp(totalSavings);
+      document.getElementById("kpiSavingsSub").textContent = activeSaversCount ? `${activeSaversCount} santri menabung` : "Belum ada saldo titipan";
+
+      renderKyaiOverview(txs);
+
+      renderLabaRugi(txs);
+      renderNeraca(totalIn - totalOut, totalArrears, totalSavings, txs);
+      renderSppMatrix();
+      renderSavings(savingSummary);
+    }
+
+    function renderKyaiOverview(txs) {
+      const yr = document.getElementById("filterYear").value;
+      const month = document.getElementById("filterMonth").value;
+      const unit = document.getElementById("filterUnit").value;
+      document.getElementById("kyaiYearFilter").value = yr;
+      document.getElementById("kyaiMonthFilter").value = month;
+      document.getElementById("kyaiUnitFilter").value = unit;
+      const q = document.getElementById("filterSearch").value.trim();
+      const monthNames = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      const period = [yr === "ALL" ? "Semua tahun" : yr, month === "ALL" ? "Semua bulan" : MONTHS[Number(month) - 1]].join(" · ");
+      document.getElementById("kyaiOverviewPeriod").textContent = `Periode ${period}${unit !== "ALL" ? ` · ${unit}` : ""}${q ? ` · pencarian: ${q}` : ""}`;
+
+      const sppTxs = state.transactions.filter(t => {
+        if (yr !== "ALL" && !String(t.date || "").startsWith(yr)) return false;
+        if (month !== "ALL" && getSppMonth(t) !== MONTHS[Number(month) - 1]) return false;
+        if (unit !== "ALL" && t.unit !== unit) return false;
+        if (q && !(`${t.desc} ${t.studentName} ${t.nis}`.toLowerCase().includes(q.toLowerCase()))) return false;
+        return t.type === "IN" && String(t.account || "").includes("SPP");
+      });
+      const sppReceived = sppTxs.reduce((sum, t) => sum + Number(t.amount || 0), 0);
+      const selectedMonths = month === "ALL" ? MONTHS : [MONTHS[Number(month) - 1]].filter(Boolean);
+      const reportYears = ThayyibaSpp.years(
+        yr,
+        state.transactions.filter(isSppPayment),
+        String(new Date().getFullYear())
+      );
+      const activeStudents = state.students.filter(isSantriAktif);
+      const monthlySppByStudent = new Map();
+      sppTxs.forEach(t => {
+        const sppMonth = getSppMonth(t);
+        if (!sppMonth) return;
+        const year = String(t.date || "").slice(0, 4);
+        if (!/^\d{4}$/.test(year)) return;
+        const yearly = monthlySppByStudent.get(t.nis) || {};
+        const monthly = yearly[year] || {};
+        monthly[sppMonth] = (monthly[sppMonth] || 0) + Number(t.amount || 0);
+        yearly[year] = monthly;
+        monthlySppByStudent.set(t.nis, yearly);
+      });
+      let arrears = 0;
+      activeStudents.forEach(s => {
+        const tariff = monthlyTargetForStudent(s);
+        const monthly = monthlySppByStudent.get(s.nis) || {};
+        arrears += ThayyibaSpp.summarizeByYear(monthly, tariff, selectedMonths, reportYears).arrears;
+      });
+      document.getElementById("kyaiSppReceived").textContent = fmtRp(sppReceived);
+      document.getElementById("kyaiSppArrears").textContent = fmtRp(arrears);
+
+      const cashByMonth = Array.from({ length: 12 }, () => ({ incoming: 0, outgoing: 0 }));
+      txs.forEach(t => {
+        const idx = Number(String(t.date || "").slice(5, 7)) - 1;
+        if (idx < 0 || idx > 11) return;
+        if (t.type === "IN") cashByMonth[idx].incoming += Number(t.amount || 0);
+        if (t.type === "OUT") cashByMonth[idx].outgoing += Number(t.amount || 0);
+      });
+      const net = txs.reduce((sum, t) => sum + (t.type === "IN" ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      document.getElementById("kyaiNetFlow").textContent = fmtRp(net);
+      document.getElementById("kyaiNetCard").className = `rounded-xl border p-4 ${net < 0 ? "bg-rose-50/70 border-rose-100" : "bg-stone-50 border-stone-200"}`;
+      document.getElementById("kyaiNetFlow").className = `mt-1.5 text-lg font-bold tabular-nums ${net < 0 ? "text-rose-800" : "text-stone-900"}`;
+      const maxValue = Math.max(1, ...cashByMonth.flatMap(x => [x.incoming, x.outgoing]));
+      document.getElementById("kyaiCashChart").innerHTML = cashByMonth.map((v, i) => {
+        const selected = month === "ALL" || Number(month) === i + 1;
+        const inHeight = v.incoming ? Math.max(4, Math.round(v.incoming / maxValue * 112)) : 2;
+        const outHeight = v.outgoing ? Math.max(4, Math.round(v.outgoing / maxValue * 112)) : 2;
+        return `<div class="flex flex-col items-center gap-1 ${selected ? "" : "opacity-25"}" title="${monthNames[i]} · Masuk ${fmtRp(v.incoming)} · Keluar ${fmtRp(v.outgoing)}">
+          <div class="h-28 w-full flex items-end justify-center gap-1 border-b border-stone-200"><span class="w-2.5 max-w-[35%] rounded-t bg-emerald-600 transition-all" style="display:inline-block;width:10px;background:#059669;height:${inHeight}px"></span><span class="w-2.5 max-w-[35%] rounded-t bg-rose-400 transition-all" style="display:inline-block;width:10px;background:#fb7185;height:${outHeight}px"></span></div>
+          <span class="text-[10px] text-stone-500">${monthNames[i]}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function monthlyTargetForStudent(student) {
+      return Number(student.spp ?? 350000);
+    }
+
+    function sumByAccount(txs, keyword) {
+      return txs.filter(t => String(t.account || "").includes(keyword)).reduce((s, t) => s + Number(t.amount), 0);
+    }
+
+    function renderLabaRugi(txs) {
+      const spp = sumByAccount(txs, "SPP");
+      const donasi = sumByAccount(txs, "Donasi");
+      const usaha = sumByAccount(txs, "Unit Usaha");
+      const lainIn = sumByAccount(txs, "Pendapatan Lain");
+      const totalPendapatan = spp + donasi + usaha + lainIn;
+
+      const dapur = sumByAccount(txs, "Dapur");
+      const kafalah = sumByAccount(txs, "Kafalah");
+      const listrik = sumByAccount(txs, "Listrik");
+      const didik = sumByAccount(txs, "Operasional Pendidikan");
+      const gedung = sumByAccount(txs, "Pemeliharaan");
+      const admin = sumByAccount(txs, "Administrasi");
+      const totalBiaya = dapur + kafalah + listrik + didik + gedung + admin;
+      const surplus = totalPendapatan - totalBiaya;
+
+      const row = (label, val) => `
+        <tr class="border-b border-stone-100 hover:bg-stone-50/50 transition-colors">
+          <td class="py-3 pl-6 pr-4 text-stone-700">${label}</td>
+          <td class="py-3 px-6 text-right tabular-nums text-stone-800">${fmtRp(val)}</td>
+        </tr>`;
+
+      document.getElementById("lrTable").innerHTML = `
+        <tbody>
+          <tr class="bg-stone-50 border-b border-stone-200/80">
+            <td colspan="2" class="py-3 px-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500">I. Pendapatan Yayasan</td>
+          </tr>
+          ${row("Pendapatan SPP / Syahriah Santri", spp)}
+          ${row("Donasi / Infaq / Wakaf Tunai", donasi)}
+          ${row("Pendapatan Unit Usaha / Koperasi", usaha)}
+          ${row("Pendapatan Lain-lain", lainIn)}
+          <tr class="bg-emerald-50/60 border-b border-stone-200/80 font-semibold">
+            <td class="py-3.5 px-6 text-brand-900">Total Pendapatan</td>
+            <td class="py-3.5 px-6 text-right tabular-nums text-emerald-800">${fmtRp(totalPendapatan)}</td>
+          </tr>
+          <tr class="bg-stone-50 border-b border-stone-200/80">
+            <td colspan="2" class="py-3 px-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-stone-500">II. Biaya Operasional &amp; Pembinaan</td>
+          </tr>
+          ${row("Biaya Dapur &amp; Konsumsi Santri", dapur)}
+          ${row("Kafalah Ustadz / Ustadzah &amp; Karyawan", kafalah)}
+          ${row("Listrik, Air &amp; Internet Pondok", listrik)}
+          ${row("Operasional Pendidikan &amp; Kitab", didik)}
+          ${row("Pemeliharaan Gedung &amp; Asrama", gedung)}
+          ${row("Biaya Administrasi &amp; Lain-lain", admin)}
+          <tr class="bg-rose-50/60 border-b border-stone-200/80 font-semibold">
+            <td class="py-3.5 px-6 text-stone-900">Total Biaya</td>
+            <td class="py-3.5 px-6 text-right tabular-nums text-rose-700">${fmtRp(totalBiaya)}</td>
+          </tr>
+          <tr class="bg-brand-800 text-white font-semibold">
+            <td class="py-4 px-6 tracking-wide text-sm">Surplus / (Defisit) Bersih</td>
+            <td class="py-4 px-6 text-right tabular-nums text-base">${fmtRp(surplus)}</td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    function renderNeraca(saldoKas, piutangSpp, titipanTabungan, txs) {
+      const asetTetap = sumByAccount(txs, "Pembelian Aset");
+      const utang = sumByAccount(txs, "Penerimaan Pinjaman") - sumByAccount(txs, "Pembayaran Cicilan");
+      const modalAwal = sumByAccount(txs, "Setoran Modal");
+      const totalAktiva = saldoKas + titipanTabungan + piutangSpp + asetTetap;
+      const surplus = totalAktiva - utang - titipanTabungan - modalAwal;
+
+      const card = (title, rows, totalLabel, totalVal) => `
+        <div class="border border-stone-200/80 rounded-2xl overflow-hidden flex flex-col">
+          <div class="bg-brand-800 text-white px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.08em]">${title}</div>
+          <div class="divide-y divide-stone-100 flex-1 bg-white">
+            ${rows.map(([label, val]) => `
+              <div class="flex items-center justify-between px-5 py-3.5 text-sm">
+                <span class="text-stone-700">${label}</span>
+                <span class="tabular-nums font-medium text-stone-900">${fmtRp(val)}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="bg-brand-50/80 border-t border-brand-200/60 flex items-center justify-between px-5 py-3.5 text-sm font-semibold text-brand-900">
+            <span>${totalLabel}</span>
+            <span class="tabular-nums">${fmtRp(totalVal)}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("neracaContainer").innerHTML =
+        card("Aktiva (Aset)", [
+          ["Kas &amp; Bank Operasional", saldoKas],
+          ["Kas Titipan Tabungan Santri", titipanTabungan],
+          ["Piutang SPP Santri", piutangSpp],
+          ["Peralatan &amp; Inventaris Pondok", asetTetap]
+        ], "Total Aktiva", totalAktiva) +
+        card("Kewajiban &amp; Aset Neto", [
+          ["Utang Usaha / Pinjaman", utang],
+          ["Titipan Tabungan Santri", titipanTabungan],
+          ["Modal / Wakaf Awal Yayasan", modalAwal],
+          ["Surplus / Aset Neto Berjalan", surplus]
+        ], "Total Kewajiban &amp; Aset Neto", utang + titipanTabungan + modalAwal + surplus);
+    }
+
+    function renderSppMatrix() {
+      const year = document.getElementById("filterYear").value;
+      const monthFilter = document.getElementById("filterMonth").value;
+      const unit = document.getElementById("filterUnit").value;
+      const query = document.getElementById("filterSearch").value.toLowerCase();
+      const monthsToShow = monthFilter === "ALL" ? MONTHS : [MONTHS[Number(monthFilter) - 1]].filter(Boolean);
+      const sppTransactions = state.transactions.filter(tx => {
+        if (!isSppPayment(tx)) return false;
+        if (year !== "ALL" && !String(tx.date).startsWith(year)) return false;
+        if (unit !== "ALL" && tx.unit !== unit) return false;
+        if (monthFilter !== "ALL" && getSppMonth(tx) && getSppMonth(tx) !== monthsToShow[0]) return false;
+        if (query && !(`${tx.desc} ${tx.studentName} ${tx.nis}`.toLowerCase().includes(query))) return false;
+        return true;
+      });
+      const reportYears = ThayyibaSpp.years(
+        year,
+        state.transactions.filter(isSppPayment),
+        String(new Date().getFullYear())
+      );
+      const paymentsByStudent = new Map();
+      let unassignedCount = 0;
+      sppTransactions.forEach(tx => {
+        const month = getSppMonth(tx);
+        if (!month) {
+          unassignedCount++;
+          return;
+        }
+        const txYear = String(tx.date || "").slice(0, 4);
+        if (!/^\d{4}$/.test(txYear)) return;
+        const yearly = paymentsByStudent.get(tx.nis) || {};
+        const monthly = yearly[txYear] || {};
+        monthly[month] = (monthly[month] || 0) + Number(tx.amount || 0);
+        yearly[txYear] = monthly;
+        paymentsByStudent.set(tx.nis, yearly);
+      });
+
+      if (!state.students.length) {
+        const addAction = state.role === "bendahara"
+          ? `<a href="santri.html" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-brand-800 hover:bg-brand-700 px-3.5 py-2 rounded-xl transition">Buka Halaman Data Santri</a>`
+          : "";
+        document.getElementById("sppMatrixTable").innerHTML = `
+          <tbody>
+            <tr>
+              <td class="py-14 px-4 text-center">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-stone-100 text-stone-400 mb-3">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="text-sm font-medium text-stone-600">Belum ada data santri</div>
+                <div class="text-xs text-stone-400 mt-1">Tambahkan santri melalui halaman khusus Data Santri.</div>
+                ${addAction}
+              </td>
+            </tr>
+          </tbody>`;
+        return;
+      }
+
+      const sppCaption = unassignedCount
+        ? `Progres mengikuti bulan tagihan SPP. ${unassignedCount} pembayaran belum memiliki bulan yang dikenali dan belum dihitung.`
+        : "Realisasi dibandingkan dengan target setiap bulan; kelebihan pembayaran tidak mengurangi tunggakan bulan lain.";
+      const periodCaption = year === "ALL" ? `Tahun ${reportYears.join(", ")}` : `Tahun ${year}`;
+      let html = `<caption class="caption-top px-3 py-2 text-left text-xs ${unassignedCount ? "text-amber-800 bg-amber-50" : "text-stone-500"}">${sppCaption}</caption><thead><tr class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-[0.06em] text-stone-500">
+        <th class="py-3 px-3 whitespace-nowrap rounded-l-lg">NIS</th>
+        <th class="py-3 px-3 whitespace-nowrap">Nama Santri</th>
+        <th class="py-3 px-3 whitespace-nowrap">Kelas</th>
+        ${monthsToShow.map(m => `<th class="py-3 px-1.5 text-center">${m.slice(0,3)}</th>`).join("")}
+        <th class="py-3 px-3 text-right whitespace-nowrap">Terbayar</th>
+        <th class="py-3 px-3 text-right whitespace-nowrap">Di luar tagihan</th>
+        <th class="py-3 px-3 text-right whitespace-nowrap rounded-r-lg">Tunggakan</th>
+      </tr></thead><tbody class="divide-y divide-stone-100">`;
+
+      state.students.forEach(s => {
+        const tarif = Number(s.spp ?? 350000);
+        const yearly = paymentsByStudent.get(s.nis) || {};
+        const periodTotals = ThayyibaSpp.summarizeByYear(yearly, tarif, monthsToShow, reportYears);
+        const cells = monthsToShow.map(m => {
+          const monthSummary = periodTotals.byMonth[m];
+          const paid = monthSummary.paid;
+          if (tarif === 0) {
+            return `<td class="py-2.5 px-1 text-center"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70">Bebas SPP</span>${paid ? `<div class="mt-1 text-[10px] text-amber-700">${fmtRp(paid)} perlu cek</div>` : ""}</td>`;
+          }
+          const hasArrears = monthSummary.arrears > 0;
+          const hasOverpayment = monthSummary.overpayment > 0;
+          const label = hasArrears && hasOverpayment ? "Perlu cek" : hasOverpayment ? "Lebih" : hasArrears && paid > 0 ? "Cicil" : hasArrears ? "Belum" : "Lunas";
+          const color = hasArrears && hasOverpayment
+            ? "bg-amber-50 text-amber-800 border-amber-200/70"
+            : hasOverpayment
+            ? "bg-amber-50 text-amber-800 border-amber-200/70"
+            : !hasArrears
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+              : paid > 0
+                ? "bg-amber-50 text-amber-700 border-amber-200/70"
+                : "bg-stone-50 text-stone-500 border-stone-200/70";
+          return `<td class="py-2.5 px-1 text-center min-w-[92px]"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${color}">${label}</span><div class="mt-1 text-[10px] tabular-nums text-stone-500">${fmtRp(paid)} / ${fmtRp(monthSummary.target)}</div></td>`;
+        }).join("");
+
+        html += `<tr class="hover:bg-stone-50/70 transition-colors">
+          <td class="py-2.5 px-3 font-mono text-[11px] text-stone-500 whitespace-nowrap">${esc(s.nis)}</td>
+          <td class="py-2.5 px-3 font-medium text-stone-900 whitespace-nowrap">${esc(s.name)}</td>
+          <td class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${esc(s.kelas)}</td>
+          ${cells}
+          <td class="py-2.5 px-3 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap">${fmtRp(periodTotals.paid)}<div class="text-[10px] font-normal text-stone-400">${periodCaption}</div></td>
+          <td class="py-2.5 px-3 text-right font-semibold ${periodTotals.overpayment > 0 ? "text-amber-700" : "text-stone-400"} tabular-nums whitespace-nowrap">${fmtRp(periodTotals.overpayment)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${periodTotals.arrears > 0 ? 'text-rose-600' : 'text-stone-400'} tabular-nums whitespace-nowrap">${fmtRp(periodTotals.arrears)}</td>
+        </tr>`;
+      });
+      html += `</tbody>`;
+      document.getElementById("sppMatrixTable").innerHTML = html;
+    }
+
+    function switchTab(name) {
+      state.activeReport = name;
+      const printReportType = document.getElementById("printReportType");
+      if (printReportType) printReportType.value = name;
+      if (state.role === "kyai") {
+        document.getElementById("kyaiOverview").classList.add("hidden");
+        document.getElementById("reportSection").classList.remove("hidden");
+      }
+      ["kas","lr","neraca","spp","tabungan"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== name);
+        document.getElementById("tab-" + t).className = t === name
+          ? "tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-semibold text-brand-900 border-b-2 border-brand-800 transition-colors"
+          : "tab-btn whitespace-nowrap px-2 pb-3.5 pt-2 text-sm font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 transition-colors";
+      });
+    }
+
+    function openConfigModal() {
+      document.getElementById("configModal").classList.replace("hidden", "flex");
+    }
+    function closeConfigModal() { document.getElementById("configModal").classList.replace("flex", "hidden"); }
+
+    window.addEventListener("storage", event => {
+      const stateKeys = {
+        thayyiba_students: "students",
+        thayyiba_tx: "transactions",
+        thayyiba_savings: "savings",
+        thayyiba_staff: "staff"
+      };
+      const property = stateKeys[event.key];
+      if (!property) return;
+      try {
+        state[property] = event.newValue ? JSON.parse(event.newValue) : [];
+      } catch (err) {
+        console.error(`Data lokal ${event.key} tidak valid.`, err);
+        showToast("Data dari tab lain tidak dapat dibaca.", "error");
+        return;
+      }
+      if (!document.getElementById("appShell").classList.contains("hidden")) renderAll();
+    });
+
+    init();
+  </script>
+</body>
+</html>

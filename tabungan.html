@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/logo-icon.png" />
+  <title>Tabungan Santri — Yayasan Pesantren Thayyiba Fathurrahman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="auth.js"></script>
+  <script src="navigation.js" defer></script>
+  <script src="rupiah.js" defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#FFF5F4', 100: '#F9E4E3', 200: '#EFC3C4', 600: '#AA202B', 700: '#8D1721', 800: '#76131B', 900: '#5A1017' },
+            brass: { 50: '#FFF8E8', 100: '#FCEBC2', 500: '#E5A323', 600: '#B8790B' }
+          },
+          boxShadow: { soft: '0 1px 2px rgba(14, 46, 35, 0.04), 0 4px 16px rgba(14, 46, 35, 0.03)' }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #F6F6F3; color: #1A211E; -webkit-font-smoothing: antialiased; }
+    .field { width: 100%; background: #fff; border: 1px solid #E2E4DF; border-radius: .625rem; padding: .575rem .85rem; font-size: .875rem; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+    .field:focus { border-color: #AA202B; box-shadow: 0 0 0 3px rgba(170,32,43,.12); }
+    .login-gate { position: relative; isolation: isolate; overflow: hidden; }
+    .login-gate::before { content: ""; position: absolute; z-index: 0; inset: -24px; background: linear-gradient(125deg,rgba(255,250,242,.78),rgba(243,235,220,.68)),url("assets/logo-backdrop-thayyiba-v1.jpg") center/cover no-repeat; filter: blur(11px); opacity: .92; transform: scale(1.04); }
+    .login-card { position: relative; z-index: 1; }
+    #authGate.login-gate { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button:not(:disabled), a { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+    button:hover:not(:disabled), a:hover { transform: translateY(-1px); }
+    button:active:not(:disabled), a:active { transform: translateY(0) scale(.98); }
+    button:focus-visible, a:focus-visible { outline: 3px solid rgba(181,142,67,.45); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      #authGate.login-gate {
+        align-items: flex-start;
+        justify-content: center;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      }
+      #authGate .login-card { margin: auto 0; padding: 1.25rem; }
+      #authGate .login-card img { width: min(100%, 13rem); }
+      #gatePassword { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body.print-report-mode { background: #fff !important; color: #111827 !important; }
+      body.print-report-mode > *:not(.print-report-target) { display: none !important; }
+      .print-report-target {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+      .no-print, .hidden:not(.print-only) { display: none !important; }
+      .overflow-x-auto, .table-scroll { overflow: visible !important; }
+      .print-report-heading { display: block !important; text-align: center; margin: 0 0 16px; padding: 0 0 10px; border-bottom: 2px solid #76131b; }
+      .print-report-heading img { display: block; width: 65mm; height: auto; margin: 0 auto 8px; }
+      .print-report-signatures { display: grid !important; grid-template-columns: 1fr 1fr; gap: 30mm; margin: 18mm 12mm 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+      .print-report-signature-line { height: 22mm; border-bottom: 1px solid #6b7280; }
+      .print-report-heading h1 { margin: 0; font-size: 15pt; font-weight: 700; }
+      .print-report-heading p { margin: 4px 0 0; font-size: 9pt; }
+      table { width: 100% !important; border-collapse: collapse !important; table-layout: auto !important; font-size: 8pt !important; }
+      thead { display: table-header-group; }
+      th, td { padding: 5px 6px !important; border: 1px solid #cbd5d1 !important; color: #111827 !important; white-space: normal !important; overflow-wrap: anywhere; }
+      th { background: #edf3ef !important; font-weight: 700 !important; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans">
+  <div id="authGate" class="login-gate min-h-screen flex items-center justify-center p-4">
+    <div class="login-card w-full max-w-md rounded-3xl border border-white/70 bg-white/90 p-7 shadow-xl backdrop-blur-xl">
+      <div class="text-left">
+        <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="mb-4 block h-auto w-48 max-w-full rounded-xl" />
+        <h1 class="mt-1 text-lg font-semibold text-brand-900">Tabungan Santri</h1>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-stone-200/70 bg-stone-100 p-1 text-xs font-medium">
+        <button id="gateRoleBendahara" type="button" onclick="selectGateRole('bendahara')" class="rounded-lg bg-white px-3 py-2.5 text-brand-900 shadow-sm">Bendahara</button>
+        <button id="gateRoleKyai" type="button" onclick="selectGateRole('kyai')" class="rounded-lg px-3 py-2.5 text-stone-500">Pantau Kyai</button>
+      </div>
+      <form class="mt-4 space-y-4" onsubmit="handleGateLogin(event)">
+        <div>
+          <label id="gatePwLabel" for="gatePassword" class="mb-1.5 block text-xs font-medium text-stone-600">Password Mode Bendahara</label>
+          <input id="gatePassword" type="password" autocomplete="current-password" required class="field" placeholder="Masukkan password..." />
+          <p id="authError" class="mt-1.5 hidden text-xs text-rose-600"></p>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Masuk</button>
+      </form>
+      <a href="index.html" class="mt-5 block text-center text-xs font-medium text-stone-500 hover:text-brand-900">Kembali ke Pembukuan Keuangan</a>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header class="no-print sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+      <div class="mx-auto flex min-h-[68px] max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <a href="index.html" class="flex items-center gap-3.5" aria-label="Kembali ke keuangan">
+          <img src="assets/logo-header-thayyiba-v1.jpg" alt="Logo Sekolah Islam Thayyiba" class="h-11 w-40 object-contain" />
+          <span class="hidden leading-tight sm:block">
+            <span class="block text-[15px] font-semibold text-brand-900">Tabungan Santri</span>
+          </span>
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="syncBadge" class="rounded-full border border-amber-200/70 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800">Mode Lokal</span>
+          <a href="index.html" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Keuangan</a>
+          <a href="santri.html" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Data Santri</a>
+          <a href="ustadz.html" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Data Ustadz / Guru</a>
+          <button type="button" onclick="syncFromSheets()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Refresh Data</button>
+          <button type="button" onclick="openConfigModal()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Sheets</button>
+          <button type="button" onclick="logout()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Kunci / Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <section class="mobile-summary grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div class="col-span-2 rounded-2xl border border-sky-200/80 bg-sky-50/60 p-4 sm:col-span-1 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wide text-sky-800">Total Saldo Titipan</p>
+          <p id="tbTotalBalance" class="mt-2 text-2xl font-bold text-sky-950 tabular-nums">Rp 0</p>
+          <p id="tbActiveSavers" class="mt-1 text-xs text-sky-700/80">0 santri memiliki saldo aktif</p>
+        </div>
+        <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wide text-emerald-800">Setoran pada Filter</p>
+          <p id="tbTotalDeposit" class="mt-2 text-2xl font-bold text-emerald-900 tabular-nums">Rp 0</p>
+          <p class="mt-1 text-xs text-emerald-700/80">Akumulasi setoran santri</p>
+        </div>
+        <div class="rounded-2xl border border-rose-200/80 bg-rose-50/60 p-4 sm:p-5">
+          <p class="text-xs font-medium uppercase tracking-wide text-rose-800">Penarikan pada Filter</p>
+          <p id="tbTotalWithdraw" class="mt-2 text-2xl font-bold text-rose-900 tabular-nums">Rp 0</p>
+          <p class="mt-1 text-xs text-rose-700/80">Akumulasi penarikan santri</p>
+        </div>
+      </section>
+
+      <section id="savingFormSection" class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-soft sm:p-6">
+        <div class="mb-4">
+          <h2 class="font-semibold text-brand-900">Catat Setor / Tarik Tabungan</h2>
+          <p class="mt-1 text-xs text-stone-500">Saldo santri dicek sebelum penarikan. Tabungan merupakan titipan dan tidak memengaruhi laba rugi.</p>
+        </div>
+        <form id="savingForm" onsubmit="handleAddSaving(event)" class="space-y-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="lg:col-span-2">
+              <label for="tbDate" class="mb-1 block text-xs font-medium text-stone-600">Tanggal</label>
+              <input id="tbDate" type="date" required class="field tabular-nums" />
+            </div>
+            <div class="lg:col-span-4">
+              <label for="tbSantri" class="mb-1 block text-xs font-medium text-stone-600">Santri aktif</label>
+              <select id="tbSantri" onchange="onSelectSavingSantri()" required class="field">
+                <option value="">Pilih santri...</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="tbType" class="mb-1 block text-xs font-medium text-stone-600">Jenis transaksi</label>
+              <select id="tbType" class="field">
+                <option value="DEPOSIT">Setoran</option>
+                <option value="WITHDRAW">Penarikan</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="tbMethod" class="mb-1 block text-xs font-medium text-stone-600">Metode</label>
+              <select id="tbMethod" class="field">
+                <option>Tunai</option><option>Transfer Bank</option><option>QRIS</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="lg:col-span-6">
+              <label for="tbDesc" class="mb-1 block text-xs font-medium text-stone-600">Keterangan</label>
+              <input id="tbDesc" type="text" maxlength="240" class="field" placeholder="Contoh: Setoran uang saku dari wali" />
+            </div>
+            <div class="lg:col-span-3">
+              <label for="tbAmount" class="mb-1 block text-xs font-medium text-stone-600">Nominal (Rp)</label>
+              <input id="tbAmount" type="text" data-rupiah required inputmode="numeric" class="field tabular-nums font-semibold text-brand-900" placeholder="50000" />
+            </div>
+            <div class="lg:col-span-3">
+              <div id="tbSantriBalanceHint" class="mb-2 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs font-medium text-brand-900 tabular-nums">Saldo terpilih: Rp 0</div>
+              <button type="submit" id="btnSaveSaving" class="w-full rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">Simpan Mutasi</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-soft">
+        <div class="border-b border-stone-100 px-5 py-4 sm:px-6">
+          <h2 class="font-semibold text-brand-900">Rekap dan Riwayat Tabungan</h2>
+          <p class="mt-1 text-xs text-stone-500">Pilih saldo per santri atau riwayat mutasi, lalu cetak atau ekspor hasil yang sedang tampil.</p>
+        </div>
+        <div class="no-print flex flex-wrap items-center gap-2 border-b border-stone-100 px-5 py-4 sm:px-6">
+          <div class="inline-flex rounded-xl border border-stone-200/70 bg-stone-100 p-1 text-xs font-medium">
+            <button type="button" id="tbSubBtn-rekap" onclick="switchSavingSubView('rekap')" class="rounded-lg bg-white px-3 py-1.5 text-brand-900 shadow-sm">Saldo per Santri</button>
+            <button type="button" id="tbSubBtn-mutasi" onclick="switchSavingSubView('mutasi')" class="rounded-lg px-3 py-1.5 text-stone-500">Riwayat Mutasi</button>
+          </div>
+          <input id="filterSearch" type="search" oninput="renderSavings()" placeholder="Cari nama, NIS, keterangan..." class="field min-w-48 flex-1 sm:flex-initial sm:w-56" />
+          <select id="filterYear" onchange="renderSavings()" aria-label="Filter tahun" class="field w-auto">
+            <option value="2026">2026</option><option value="2025">2025</option><option value="ALL">Semua Tahun</option>
+          </select>
+          <select id="filterMonth" onchange="renderSavings()" aria-label="Filter bulan" class="field w-auto">
+            <option value="ALL">Semua Bulan</option>
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+          <select id="tbFilterSantri" onchange="renderSavings()" aria-label="Filter santri" class="field min-w-36 w-auto">
+            <option value="ALL">Semua Santri</option>
+          </select>
+          <button type="button" onclick="exportSavingsCsv()" class="rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50">Excel / CSV</button>
+          <button type="button" onclick="printCurrentSavings()" class="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-900 hover:bg-brand-100">Cetak PDF</button>
+        </div>
+
+        <div id="tbSubView-rekap" class="table-scroll overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                <th class="whitespace-nowrap px-3 py-3">NIS</th>
+                <th class="whitespace-nowrap px-3 py-3">Nama Santri</th>
+                <th class="whitespace-nowrap px-3 py-3">Kelas</th>
+                <th class="whitespace-nowrap px-3 py-3 text-right">Total Setoran</th>
+                <th class="whitespace-nowrap px-3 py-3 text-right">Total Penarikan</th>
+                <th class="whitespace-nowrap px-3 py-3 text-right">Saldo Akhir</th>
+                <th class="no-print whitespace-nowrap px-3 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="savingSummaryBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+
+        <div id="tbSubView-mutasi" class="table-scroll hidden overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                <th class="whitespace-nowrap px-3 py-3">Tanggal</th>
+                <th class="whitespace-nowrap px-3 py-3">NIS</th>
+                <th class="whitespace-nowrap px-3 py-3">Nama Santri</th>
+                <th class="whitespace-nowrap px-3 py-3">Jenis</th>
+                <th class="min-w-[180px] px-3 py-3">Keterangan</th>
+                <th class="whitespace-nowrap px-3 py-3">Metode</th>
+                <th class="whitespace-nowrap px-3 py-3 text-right">Nominal</th>
+                <th class="no-print whitespace-nowrap px-3 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="savingHistoryBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="no-print pb-4 text-center text-[11px] text-stone-400">Yayasan Pesantren Thayyiba Fathurrahman · Tabungan Santri</footer>
+    </main>
+  </div>
+
+  <div id="configModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/35 p-4" onclick="if(event.target===this) closeConfigModal()">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xl">
+      <div class="border-b border-stone-100 px-6 py-4">
+        <h2 class="font-semibold text-brand-900">Koneksi Google Sheets</h2>
+        <p class="mt-1 text-xs text-stone-500">Koneksi dikelola di server Netlify dan otomatis sama di semua perangkat.</p>
+      </div>
+      <div class="space-y-4 p-6">
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeConfigModal()" class="rounded-lg bg-brand-800 px-3 py-2 text-xs font-semibold text-white">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-[60] hidden rounded-xl bg-brand-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg" role="status" aria-live="polite"></div>
+
+  <script>
+    const PW_SALT = "thayyiba_fathurrahman_v1:";
+    const DEFAULT_PW_HASHES = {
+      bendahara: "441eb3e96f40049e62749d40e82b55d94601198655f0e4d944ec14e5b7ef9abf",
+      kyai: "db914775f0a4137b1302ef06a1f91e66c03b69c2b5e0376954c0a1dd687f8260"
+    };
+    const state = {
+      role: "bendahara",
+      scriptUrl: "/.netlify/functions/sheets-proxy",
+      students: JSON.parse(localStorage.getItem("thayyiba_students") || "[]"),
+      savings: JSON.parse(localStorage.getItem("thayyiba_savings") || "[]"),
+      savingSubView: "rekap"
+    };
+    let gateRole = "bendahara";
+    let pendingBackendPassword = "";
+    let toastTimer;
+    let printCleanup = null;
+
+    const fmtRp = value => "Rp " + Number(value || 0).toLocaleString("id-ID");
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+    const isSantriAktif = student => !student.status || student.status === "Aktif";
+
+    function sha256Hex(input) {
+      const utf8 = unescape(encodeURIComponent(String(input)));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      bytes.push((hi >>> 24) & 255,(hi >>> 16) & 255,(hi >>> 8) & 255,hi & 255,(lo >>> 24) & 255,(lo >>> 16) & 255,(lo >>> 8) & 255,lo & 255);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      const W = new Array(64);
+      for (let i = 0; i < bytes.length; i += 64) {
+        for (let t = 0; t < 16; t++) W[t] = (bytes[i+t*4]<<24)|(bytes[i+t*4+1]<<16)|(bytes[i+t*4+2]<<8)|bytes[i+t*4+3];
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(7,W[t-15]) ^ rotr(18,W[t-15]) ^ (W[t-15] >>> 3);
+          const s1 = rotr(17,W[t-2]) ^ rotr(19,W[t-2]) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const s1 = rotr(6,e) ^ rotr(11,e) ^ rotr(25,e);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + s1 + ch + K[t] + W[t]) | 0;
+          const s0 = rotr(2,a) ^ rotr(13,a) ^ rotr(22,a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (s0 + maj) | 0;
+          h=g; g=f; f=e; e=(d+temp1)|0; d=c; c=b; b=a; a=(temp1+temp2)|0;
+        }
+        H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+        H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+      }
+      return H.map(value => (value >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    function verifyPassword(role, rawPassword) {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("thayyiba_pw_hashes") || "{}");
+      } catch (error) {
+        console.error("Hash password tersimpan tidak valid.", error);
+      }
+      const hash = saved[role] || DEFAULT_PW_HASHES[role];
+      return sha256Hex(PW_SALT + String(rawPassword || "")) === hash;
+    }
+
+    function selectGateRole(role) {
+      gateRole = role;
+      const isKyai = role === "kyai";
+      document.getElementById("gateRoleBendahara").className = isKyai
+        ? "rounded-lg px-3 py-2.5 text-stone-500" : "rounded-lg bg-white px-3 py-2.5 text-brand-900 shadow-sm";
+      document.getElementById("gateRoleKyai").className = isKyai
+        ? "rounded-lg bg-white px-3 py-2.5 text-brass-600 shadow-sm" : "rounded-lg px-3 py-2.5 text-stone-500";
+      document.getElementById("gatePwLabel").textContent = isKyai ? "Password Mode Pantau Kyai" : "Password Mode Bendahara";
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("gatePassword").value = "";
+    }
+
+    async function handleGateLogin(event) {
+      event.preventDefault();
+      const password = document.getElementById("gatePassword").value;
+      const error = document.getElementById("authError");
+      try {
+        if (state.scriptUrl) {
+          await ThayyibaAuth.login(state.scriptUrl, gateRole, password);
+          pendingBackendPassword = "";
+        } else {
+          if (!verifyPassword(gateRole, password)) throw new Error("Password tidak sesuai.");
+          pendingBackendPassword = password;
+        }
+        error.classList.add("hidden");
+        document.getElementById("gatePassword").value = "";
+        enterApp(gateRole);
+      } catch (err) {
+        error.textContent = err.message || "Login gagal.";
+        error.classList.remove("hidden");
+        if (window.matchMedia("(pointer: fine)").matches) {
+          document.getElementById("gatePassword").select();
+        }
+      }
+    }
+
+    function enterApp(role) {
+      state.role = role;
+      document.body.dataset.userRole = role;
+      window.dispatchEvent(new CustomEvent("thayyiba:rolechange", { detail: { role: role } }));
+      sessionStorage.setItem("thayyiba_auth_role", role);
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("savingFormSection").classList.toggle("hidden", role !== "bendahara");
+      renderSavings();
+      if (state.scriptUrl) syncFromSheets().then(applyUrlParams);
+      else {
+        applyUrlParams();
+        openConfigModal();
+      }
+    }
+
+    function logout() {
+      ThayyibaAuth.clear();
+      pendingBackendPassword = "";
+      sessionStorage.removeItem("thayyiba_auth_role");
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authGate").classList.remove("hidden");
+      selectGateRole("bendahara");
+    }
+
+    function setSyncBadge(label, tone) {
+      const styles = {
+        local: "border-amber-200/70 bg-amber-50 text-amber-800",
+        syncing: "border-stone-200 bg-stone-100 text-stone-600",
+        connected: "border-emerald-200/70 bg-emerald-50 text-emerald-800",
+        error: "border-rose-200/70 bg-rose-50 text-rose-700"
+      };
+      const badge = document.getElementById("syncBadge");
+      badge.className = `rounded-full border px-3 py-1.5 text-xs font-medium ${styles[tone] || styles.local}`;
+      badge.textContent = label;
+    }
+
+    function showToast(message, tone = "success") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = `no-print fixed bottom-5 right-5 z-[60] rounded-xl px-4 py-2.5 text-xs font-medium text-white shadow-lg ${tone === "error" ? "bg-rose-700" : "bg-brand-900"}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    async function postToSheets(payload) {
+      return ThayyibaAuth.request(state.scriptUrl, payload);
+    }
+
+    async function syncFromSheets() {
+      if (!state.scriptUrl) {
+        openConfigModal();
+        return false;
+      }
+      setSyncBadge("Menyinkronkan...", "syncing");
+      try {
+        const data = await ThayyibaAuth.request(state.scriptUrl, { action: "sync" });
+        if (!Array.isArray(data.students) || !Array.isArray(data.savings)) {
+          throw new Error("Backend belum mengirim data santri dan tabungan. Perbarui dan deploy Code.gs terbaru.");
+        }
+        state.students = data.students;
+        state.savings = data.savings;
+        localStorage.setItem("thayyiba_students", JSON.stringify(state.students));
+        localStorage.setItem("thayyiba_savings", JSON.stringify(state.savings));
+        setSyncBadge("Terhubung Sheets", "connected");
+        renderSavings();
+        showToast("Data tabungan berhasil disinkronkan.");
+        return true;
+      } catch (error) {
+        setSyncBadge("Gagal Sync", "error");
+        showToast(error.message || "Gagal menyinkronkan data tabungan.", "error");
+        if (!ThayyibaAuth.isOnlineSession()) logout();
+        return false;
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById("configModal").classList.replace("hidden", "flex");
+    }
+
+    function closeConfigModal() {
+      document.getElementById("configModal").classList.replace("flex", "hidden");
+    }
+
+    function buildSavingSummary() {
+      const byStudent = new Map();
+      let totalBalance = 0;
+      state.savings.forEach(item => {
+        const totals = byStudent.get(item.nis) || { deposits: 0, withdrawals: 0 };
+        const amount = Number(item.amount || 0);
+        if (item.type === "DEPOSIT") totals.deposits += amount;
+        else totals.withdrawals += amount;
+        byStudent.set(item.nis, totals);
+        totalBalance += item.type === "DEPOSIT" ? amount : -amount;
+      });
+      return { byStudent, totalBalance };
+    }
+
+    function populateSantriDropdown() {
+      const activeStudents = state.students.filter(isSantriAktif);
+      const select = document.getElementById("tbSantri");
+      const currentStudent = select.value;
+      select.innerHTML = `<option value="">Pilih santri...</option>` + activeStudents
+        .map(student => `<option value="${esc(student.nis)}">${esc(student.nis)} — ${esc(student.name)}${student.kelas ? ` (${esc(student.kelas)})` : ""}</option>`)
+        .join("");
+      if (activeStudents.some(student => student.nis === currentStudent)) select.value = currentStudent;
+
+      const filter = document.getElementById("tbFilterSantri");
+      const currentFilter = filter.value;
+      filter.innerHTML = `<option value="ALL">Semua Santri</option>` + state.students
+        .map(student => `<option value="${esc(student.nis)}">${esc(student.nis)} — ${esc(student.name)}</option>`)
+        .join("");
+      if (currentFilter === "ALL" || state.students.some(student => student.nis === currentFilter)) filter.value = currentFilter || "ALL";
+    }
+
+    function onSelectSavingSantri() {
+      const select = document.getElementById("tbSantri");
+      const hint = document.getElementById("tbSantriBalanceHint");
+      if (!select || !hint) return;
+      hint.textContent = "Saldo terpilih: " + fmtRp(getStudentSavingBalance(select.value));
+    }
+
+    function switchSavingSubView(view) {
+      state.savingSubView = view === "mutasi" ? "mutasi" : "rekap";
+      const isRekap = state.savingSubView === "rekap";
+      document.getElementById("tbSubView-rekap").classList.toggle("hidden", !isRekap);
+      document.getElementById("tbSubView-mutasi").classList.toggle("hidden", isRekap);
+      document.getElementById("tbSubBtn-rekap").className = isRekap
+        ? "rounded-lg bg-white px-3 py-1.5 text-brand-900 shadow-sm"
+        : "rounded-lg px-3 py-1.5 text-stone-500";
+      document.getElementById("tbSubBtn-mutasi").className = !isRekap
+        ? "rounded-lg bg-white px-3 py-1.5 text-brand-900 shadow-sm"
+        : "rounded-lg px-3 py-1.5 text-stone-500";
+    }
+
+    function quickSavingAction(nis, type) {
+      if (state.role !== "bendahara") return;
+      const select = document.getElementById("tbSantri");
+      if (Array.from(select.options).some(option => option.value === nis)) select.value = nis;
+      document.getElementById("tbType").value = type;
+      onSelectSavingSantri();
+      document.getElementById("tbAmount").focus();
+      document.getElementById("savingFormSection").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function handleAddSaving(event) {
+      event.preventDefault();
+      if (state.role !== "bendahara") return;
+      const nis = document.getElementById("tbSantri").value;
+      const type = document.getElementById("tbType").value;
+      const amount = RupiahInput.get("tbAmount");
+      const student = state.students.find(item => item.nis === nis && isSantriAktif(item));
+      if (!student) return showToast("Pilih santri aktif terlebih dahulu.", "error");
+      if (!Number.isFinite(amount) || !(amount > 0)) return showToast("Nominal harus lebih dari 0.", "error");
+      if (type !== "DEPOSIT" && type !== "WITHDRAW") return showToast("Jenis transaksi tidak valid.", "error");
+      const currentBalance = getStudentSavingBalance(nis);
+      if (type === "WITHDRAW" && amount > currentBalance) {
+        return showToast(`Saldo tabungan tidak cukup (tersedia ${fmtRp(currentBalance)}).`, "error");
+      }
+
+      const payload = {
+        action: "add_saving",
+        date: document.getElementById("tbDate").value,
+        nis,
+        studentName: student.name,
+        type,
+        method: document.getElementById("tbMethod").value,
+        desc: document.getElementById("tbDesc").value.trim() || (type === "DEPOSIT" ? `Setoran tabungan — ${student.name}` : `Penarikan tabungan — ${student.name}`),
+        amount
+      };
+      if (!payload.date) return showToast("Tanggal wajib diisi.", "error");
+
+      const button = document.getElementById("btnSaveSaving");
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = "Menyimpan...";
+      try {
+        if (state.scriptUrl) {
+          const result = await postToSheets(payload);
+          payload.id = result.id || `TB-${Date.now()}`;
+          payload.rowNumber = Number(result.rowNumber) || 0;
+          setSyncBadge("Terhubung Sheets", "connected");
+        } else {
+          payload.id = `LOC-TB-${Date.now()}`;
+        }
+        state.savings.push(payload);
+        localStorage.setItem("thayyiba_savings", JSON.stringify(state.savings));
+        renderSavings();
+        document.getElementById("tbDesc").value = "";
+        document.getElementById("tbAmount").value = "";
+        showToast(state.scriptUrl ? "Mutasi tabungan tersimpan di Sheets." : "Mutasi tersimpan di perangkat ini.", "success");
+      } catch (error) {
+        showToast(error.message || "Gagal menyimpan mutasi tabungan.", "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
+    }
+
+    async function deleteSaving(rowNumber, id) {
+      if (state.role !== "bendahara") return;
+      const saving = state.savings.find(item => id ? item.id === id : Number(item.rowNumber) === Number(rowNumber));
+      if (!saving) return showToast("Mutasi tabungan tidak ditemukan.", "error");
+      if (!confirm(`Hapus mutasi ${saving.type === "DEPOSIT" ? "setoran" : "penarikan"} ${fmtRp(saving.amount)} untuk ${saving.studentName || saving.nis}?`)) return;
+      try {
+        if (state.scriptUrl) await postToSheets({ action: "delete_saving", rowNumber: Number(rowNumber) || 0, id: id || "" });
+        state.savings = state.savings.filter(item => item.id !== saving.id);
+        localStorage.setItem("thayyiba_savings", JSON.stringify(state.savings));
+        renderSavings();
+        if (state.scriptUrl) {
+          await syncFromSheets();
+        } else {
+          showToast("Mutasi tabungan dihapus dari perangkat ini.", "info");
+        }
+      } catch (error) {
+        showToast(error.message || "Gagal menghapus mutasi tabungan.", "error");
+      }
+    }
+
+    function renderSavings() {
+      const savingSummary = buildSavingSummary();
+      const studentNames = new Map(state.students.map(student => [student.nis, student.name]));
+      populateSantriDropdown();
+      onSelectSavingSantri();
+      const query = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const year = document.getElementById("filterYear").value;
+      const month = document.getElementById("filterMonth").value;
+      const filterNis = document.getElementById("tbFilterSantri").value;
+      const filteredHistory = state.savings.filter(item => {
+        if (year !== "ALL" && !String(item.date || "").startsWith(year)) return false;
+        if (month !== "ALL" && String(item.date || "").slice(5, 7) !== month) return false;
+        if (filterNis !== "ALL" && item.nis !== filterNis) return false;
+        const studentName = item.studentName || studentNames.get(item.nis) || "";
+        return !query || `${item.nis} ${studentName} ${item.desc || ""}`.toLowerCase().includes(query);
+      });
+      const totalDeposit = filteredHistory.filter(item => item.type === "DEPOSIT").reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const totalWithdraw = filteredHistory.filter(item => item.type === "WITHDRAW").reduce((sum, item) => sum + Number(item.amount || 0), 0);
+      const activeSavers = state.students.filter(student => {
+        const totals = savingSummary.byStudent.get(student.nis);
+        return totals && totals.deposits - totals.withdrawals > 0;
+      }).length;
+      document.getElementById("tbTotalBalance").textContent = fmtRp(savingSummary.totalBalance);
+      document.getElementById("tbActiveSavers").textContent = `${activeSavers.toLocaleString("id-ID")} santri memiliki saldo aktif`;
+      document.getElementById("tbTotalDeposit").textContent = fmtRp(totalDeposit);
+      document.getElementById("tbTotalWithdraw").textContent = fmtRp(totalWithdraw);
+
+      const summaryRows = state.students.filter(student => {
+        if (filterNis !== "ALL" && student.nis !== filterNis) return false;
+        return !query || `${student.nis} ${student.name} ${student.kelas || ""}`.toLowerCase().includes(query);
+      });
+      const summaryBody = document.getElementById("savingSummaryBody");
+      if (!summaryRows.length) {
+        summaryBody.innerHTML = `<tr><td colspan="7" class="px-3 py-10 text-center text-xs text-stone-400">${state.students.length ? "Tidak ada santri yang cocok dengan filter." : "Belum ada data santri. Tambahkan melalui halaman Data Santri."}</td></tr>`;
+      } else {
+        summaryBody.innerHTML = summaryRows.map(student => {
+          const totals = savingSummary.byStudent.get(student.nis) || { deposits: 0, withdrawals: 0 };
+          const deposits = totals.deposits;
+          const withdrawals = totals.withdrawals;
+          const balance = deposits - withdrawals;
+          const action = state.role === "bendahara" && isSantriAktif(student)
+            ? `<div class="inline-flex items-center gap-2"><button type="button" onclick="quickSavingAction('${esc(student.nis)}','DEPOSIT')" class="text-xs font-medium text-emerald-700 hover:underline">+ Setor</button><button type="button" onclick="quickSavingAction('${esc(student.nis)}','WITHDRAW')" class="text-xs font-medium text-rose-600 hover:underline">- Tarik</button></div>`
+            : `<span class="text-[11px] text-stone-400">${isSantriAktif(student) ? "Pantau" : esc(student.status || "Nonaktif")}</span>`;
+          return `<tr class="hover:bg-stone-50/70">
+            <td class="whitespace-nowrap px-3 py-3 font-mono text-xs text-stone-500">${esc(student.nis)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-xs font-medium text-brand-900">${esc(student.name)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-xs text-stone-500">${esc(student.kelas || "—")}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right text-xs text-emerald-700 tabular-nums">${fmtRp(deposits)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right text-xs text-rose-600 tabular-nums">${fmtRp(withdrawals)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right text-xs font-semibold ${balance > 0 ? "text-sky-800" : "text-stone-400"} tabular-nums">${fmtRp(balance)}</td>
+            <td class="no-print whitespace-nowrap px-3 py-3 text-center">${action}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      const historyBody = document.getElementById("savingHistoryBody");
+      const sortedHistory = [...filteredHistory].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || Number(b.rowNumber || 0) - Number(a.rowNumber || 0));
+      if (!sortedHistory.length) {
+        historyBody.innerHTML = `<tr><td colspan="8" class="px-3 py-10 text-center text-xs text-stone-400">Belum ada riwayat mutasi tabungan pada periode/filter ini.</td></tr>`;
+      } else {
+        historyBody.innerHTML = sortedHistory.map(item => {
+          const isDeposit = item.type === "DEPOSIT";
+          const studentName = item.studentName || studentNames.get(item.nis) || item.nis;
+          const action = state.role === "bendahara"
+            ? `<button type="button" onclick="deleteSaving(${Number(item.rowNumber) || 0},'${esc(item.id)}')" class="text-xs font-medium text-stone-400 hover:text-rose-600">Hapus</button>`
+            : `<span class="text-[11px] text-stone-400">Pantau</span>`;
+          return `<tr class="hover:bg-stone-50/70">
+            <td class="whitespace-nowrap px-3 py-3 text-xs text-stone-600 tabular-nums">${esc(item.date)}</td>
+            <td class="whitespace-nowrap px-3 py-3 font-mono text-xs text-stone-500">${esc(item.nis)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-xs font-medium text-brand-900">${esc(studentName)}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-xs"><span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${isDeposit ? "border border-emerald-200/70 bg-emerald-50 text-emerald-700" : "border border-rose-200/70 bg-rose-50 text-rose-700"}">${isDeposit ? "Setoran" : "Penarikan"}</span></td>
+            <td class="px-3 py-3 text-xs text-stone-700">${esc(item.desc || "—")}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-xs text-stone-500">${esc(item.method || "Tunai")}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-right text-xs font-semibold tabular-nums ${isDeposit ? "text-emerald-700" : "text-rose-600"}">${isDeposit ? "+" : "-"}${fmtRp(item.amount)}</td>
+            <td class="no-print whitespace-nowrap px-3 py-3 text-center">${action}</td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    function getSelectedOptionText(id) {
+      const select = document.getElementById(id);
+      return select && select.selectedOptions.length ? select.selectedOptions[0].textContent.trim() : "";
+    }
+
+    function getSavingsReportTitle() {
+      return state.savingSubView === "mutasi" ? "Riwayat Mutasi Tabungan Santri" : "Rekap Saldo Tabungan Santri";
+    }
+
+    function getSavingsReportPeriod() {
+      const parts = [];
+      if (state.savingSubView === "mutasi") {
+        const year = getSelectedOptionText("filterYear");
+        const month = getSelectedOptionText("filterMonth");
+        if (year && year !== "Semua Tahun") parts.push(year);
+        if (month && month !== "Semua Bulan") parts.push(month);
+      }
+      const filter = document.getElementById("tbFilterSantri");
+      if (filter.value !== "ALL") parts.push(`Santri: ${getSelectedOptionText("tbFilterSantri")}`);
+      const query = document.getElementById("filterSearch").value.trim();
+      if (query) parts.push(`Pencarian: ${query}`);
+      return parts.join(" · ") || (state.savingSubView === "mutasi" ? "Semua Periode" : "Semua Santri");
+    }
+
+    function printCurrentSavings() {
+      if (printCleanup) printCleanup();
+      const target = document.getElementById(state.savingSubView === "mutasi" ? "tbSubView-mutasi" : "tbSubView-rekap");
+      const parent = target.parentNode;
+      const nextSibling = target.nextSibling;
+      const heading = document.createElement("header");
+      heading.className = "print-report-heading";
+      const organization = document.createElement("h1");
+      organization.textContent = "Yayasan Pesantren Thayyiba Fathurrahman";
+      const title = document.createElement("p");
+      title.textContent = getSavingsReportTitle();
+      const period = document.createElement("p");
+      period.textContent = `Filter: ${getSavingsReportPeriod()} · Dicetak: ${new Date().toLocaleDateString("id-ID")}`;
+      const logo = document.createElement("img");
+      logo.src = "assets/logo-header-thayyiba-v1.jpg";
+      logo.alt = "Logo Thayyiba International Islamic Boarding School";
+      heading.append(logo, organization, title, period);
+      const signatures = document.createElement("div");
+      signatures.className = "print-report-signatures";
+      signatures.innerHTML = `<div><div>Disiapkan oleh,</div><div class="print-report-signature-line"></div><div>Bendahara</div></div><div><div>Mengetahui,</div><div class="print-report-signature-line"></div><div>Pimpinan</div></div>`;
+      target.insertBefore(heading, target.firstChild);
+      target.appendChild(signatures);
+      target.classList.add("print-report-target");
+      document.body.classList.add("print-report-mode");
+      document.body.appendChild(target);
+
+      let cleanupTimer;
+      const cleanup = () => {
+        if (cleanupTimer) clearTimeout(cleanupTimer);
+        window.removeEventListener("afterprint", cleanup);
+        heading.remove();
+        signatures.remove();
+        target.classList.remove("print-report-target");
+        document.body.classList.remove("print-report-mode");
+        parent.insertBefore(target, nextSibling);
+        if (printCleanup === cleanup) printCleanup = null;
+      };
+      printCleanup = cleanup;
+      window.addEventListener("afterprint", cleanup);
+      cleanupTimer = setTimeout(cleanup, 120000);
+      try {
+        window.print();
+      } catch (error) {
+        cleanup();
+        showToast("Gagal membuka dialog cetak.", "error");
+      }
+    }
+
+    function exportSavingsCsv() {
+      const targetId = state.savingSubView === "mutasi" ? "tbSubView-mutasi" : "tbSubView-rekap";
+      const table = document.getElementById(targetId).querySelector("table");
+      const rows = Array.from(table.querySelectorAll("tr")).map(row =>
+        Array.from(row.querySelectorAll("th:not(.no-print), td:not(.no-print)"))
+          .map(cell => `"${cell.innerText.trim().replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      if (!rows.length) return showToast("Tidak ada data untuk diekspor.", "error");
+      const blob = new Blob(["\ufeff", rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `tabungan-${state.savingSubView}-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Data tabungan berhasil diekspor.");
+    }
+
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const nis = params.get("nis");
+      const type = params.get("type");
+      let studentSelected = false;
+      if (params.get("tab") === "mutasi") switchSavingSubView("mutasi");
+      if (nis) {
+        const studentSelect = document.getElementById("tbSantri");
+        if (Array.from(studentSelect.options).some(option => option.value === nis)) {
+          studentSelect.value = nis;
+          onSelectSavingSantri();
+          studentSelected = true;
+        } else {
+          showToast("Santri dari tautan tidak ditemukan atau tidak aktif.", "error");
+        }
+        const filter = document.getElementById("tbFilterSantri");
+        if (Array.from(filter.options).some(option => option.value === nis)) filter.value = nis;
+      }
+      if (type === "DEPOSIT" || type === "WITHDRAW") document.getElementById("tbType").value = type;
+      if (studentSelected) {
+        renderSavings();
+        document.getElementById("savingFormSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        if (state.role === "bendahara") document.getElementById("tbAmount").focus();
+      }
+      if (window.location.search) history.replaceState({}, "", window.location.pathname);
+    }
+
+    function init() {
+      document.getElementById("tbDate").value = new Date().toISOString().slice(0, 10);
+      const requestedRole = new URLSearchParams(window.location.search).get("mode");
+      const sessionRole = ThayyibaAuth.role() || sessionStorage.getItem("thayyiba_auth_role");
+      if ((sessionRole === "bendahara" || sessionRole === "kyai") &&
+          (!state.scriptUrl || (ThayyibaAuth.isOnlineSession() && ThayyibaAuth.role() === sessionRole))) {
+        enterApp(sessionRole);
+      } else {
+        selectGateRole(requestedRole === "kyai" ? "kyai" : "bendahara");
+      }
+    }
+
+    window.addEventListener("storage", event => {
+      if (event.key !== "thayyiba_savings" && event.key !== "thayyiba_students") return;
+      try {
+        const property = event.key === "thayyiba_savings" ? "savings" : "students";
+        state[property] = event.newValue ? JSON.parse(event.newValue) : [];
+      } catch (error) {
+        console.error(`Data lokal ${event.key} tidak valid.`, error);
+        showToast("Data dari tab lain tidak dapat dibaca.", "error");
+        return;
+      }
+      if (!document.getElementById("appShell").classList.contains("hidden")) renderSavings();
+    });
+
+    init();
+  </script>
+</body>
+</html>
